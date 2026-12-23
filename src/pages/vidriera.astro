@@ -1,0 +1,49 @@
+---
+/** El armador en 3D: elegir caja, abrirla, llenarla dona por dona y sumarla al pedido. Lógica en src/scripts/vidriera. */
+import '@fontsource-variable/dancing-script';
+import '@fontsource-variable/quicksand';
+import '@fontsource-variable/sansita-swashed';
+import '../styles/catalogo.css';
+import '../styles/vidriera.css';
+import Carrito from '../components/Carrito.astro';
+import { cssTemas } from '../data/papel';
+---
+<!doctype html>
+<html lang="es-AR" class="dr-root" data-tema="navidad">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Armá tu caja en 3D | Dulce Ruby</title>
+<meta name="description" content="Tirá del moño, abrí la caja y llenala con las mini donas que quieras: Navidad, Halloween, egresados, comunión y clásicas.">
+<link rel="canonical" href={new URL('/vidriera/', Astro.site)}>
+<meta property="og:title" content="Armá tu caja en 3D | Dulce Ruby"><meta property="og:image" content={new URL('/og.jpg', Astro.site)}>
+<link rel="icon" href="/favicon.png">
+<style is:inline set:html={cssTemas}></style>
+</head>
+<body class="armador" data-vista="caja">
+<canvas id="lienzo" tabindex="0" role="img" aria-label="Tu caja en 3D"></canvas>
+<header>
+  <a class="casa" href="/"><img src="/logo.webp" alt="" width="50" height="46"> Tienda</a>
+  <button type="button" class="pedido" data-cart-open><span data-cart-label>Tu pedido</span></button>
+</header>
+<main>
+  <h1 class="oculto">Armá tu caja de mini donas</h1>
+  <div class="hueco" id="hueco"></div>
+  <nav class="temas" id="temas" aria-label="Elegí la temática"></nav>
+  <nav class="tira" id="tira" aria-label="Elegí las donas"></nav>
+  <section class="ficha" id="ficha" aria-live="polite" hidden>
+    <h2 id="nombre"></h2>
+    <p id="texto"></p>
+    <div class="acciones"><button id="sumar" class="boton"></button><button id="sacar" class="boton suave" hidden>Sacala</button><button id="volver" class="boton suave">Volvé a la caja</button></div>
+  </section>
+  <section class="hoja" id="pedido">
+    <button id="tapa">Tirá del moño</button>
+    <div class="formatos" id="formatos" role="group" aria-label="Elegí la caja"></div>
+    <div class="cabeza"><strong id="precio"></strong><p id="ayuda" aria-live="polite"></p></div>
+    <details id="detalle"><summary>Ver la lista</summary><ul id="lista"></ul></details>
+    <div class="acciones"><button id="llenar" class="boton suave">Llenala por mí</button><button id="pedir" class="boton">Sumala al pedido</button></div>
+  </section>
+</main>
+<Carrito />
+<script>import { initCarrito } from '../scripts/carrito'; initCarrito(); import '../scripts/vidriera/app.js';</script>
+</body>
+</html>

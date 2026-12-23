@@ -1,0 +1,111 @@
+/* La tienda: papel de regalo, cartulina blanca, cinta de satén y etiqueta de kraft. Los colores vienen de la temática (data/papel.ts). */
+.tienda{margin:0;font:600 17px/1.5 'Quicksand Variable',sans-serif;color:#3b1d13;background:#fdf9f3;overflow-x:clip}
+.tienda *{box-sizing:border-box}
+:where(.tienda) :where(h1,h2,p,ul){margin:0;padding:0}
+.tienda main ul{list-style:none}
+.tienda img{display:block;max-width:100%;height:auto}
+.tienda section{scroll-margin-top:76px}
+.tienda :focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.tienda :is(main,footer) :is(h1,h2),.recetario strong,.pie__titulo{font-family:'Sansita Swashed Variable',cursive;font-weight:700;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.tienda main h2{font-size:clamp(2.3rem,6.2vw,4.4rem)}
+.papel{color:var(--tinta);background:var(--papel) var(--motivo);transition:background-color .5s}
+
+.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:8px clamp(14px,4vw,56px);background:#fdf9f3}
+.barra__logo{display:flex;align-items:center;gap:10px;font:700 1.5rem 'Sansita Swashed Variable',cursive;color:inherit;text-decoration:none;white-space:nowrap}
+.barra nav{display:none;gap:26px;margin-left:auto}
+.barra nav a{color:inherit;text-decoration:none;font-weight:700;padding:10px 0;border-bottom:3px solid transparent}
+.barra nav a:hover{border-color:var(--cinta)}
+.pedido{margin-left:auto;min-height:46px;padding:0 18px;border:0;border-radius:4px;background:#3b1d13;color:#fff6e6;font:700 .95rem 'Quicksand Variable',sans-serif;cursor:pointer;white-space:nowrap}
+.pedido b{display:none}
+
+.portada{display:grid;justify-items:center;padding:28px 0 0;overflow:clip}
+.portada__txt{padding:0 22px;text-align:center}
+.portada h1{font-size:clamp(3rem,13.4vw,4.6rem)}
+.portada__txt p{text-wrap:balance;max-width:21rem;margin:10px auto 0;font-weight:700}
+.portada__caja{position:relative;width:100%;height:min(92vw,44svh);min-height:260px}
+.portada__caja img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.portada__caja canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:pan-y;mask-image:linear-gradient(#000 86%,#0000)}
+.portada__caja.lista canvas{opacity:1}.portada__caja.lista img{visibility:hidden}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border:0;border-radius:5px;background:linear-gradient(100deg,#0000 30%,#fff3 46%,#0000 60%),var(--cinta);color:#fff;font:700 1.12rem 'Quicksand Variable',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 10px 22px -12px #0009;transition:transform .18s,background-position .5s;background-size:220% 100%,auto;background-position:100% 0,0 0}
+.boton:hover{background-position:0 0,0 0}.boton:active{transform:scale(.97)}
+[data-tema=egresados] .boton,[data-tema=comunion] .boton{color:#2a1c08}
+.rollos{display:flex;gap:6px;width:100%;margin-top:30px;padding:0 16px;overflow-x:auto;scrollbar-width:none;align-items:flex-end}
+.rollo{flex:1 0 92px;padding:0;border:0;background:none;color:inherit;font:700 .95rem 'Quicksand Variable',sans-serif;cursor:pointer;position:relative}
+.rollo i{display:block;height:62px;transition:height .35s cubic-bezier(.2,.9,.3,1);border-radius:50%/9px 9px 0 0;background:linear-gradient(90deg,#0006,#fff4 28%,#0000 52%,#0005),var(--motivo) 0 0/90px,var(--papel);box-shadow:0 0 0 1.5px #fff6}
+.rollo:hover i{height:72px}.rollo[aria-pressed=true] i{height:92px}
+.rollo span{position:absolute;inset:18px 0 auto;padding:5px 2px;background:#fdf9f3;color:#3b1d13;text-align:center}
+.cinta{height:30px;position:relative;z-index:1;background:linear-gradient(#0003,#fff5 24%,#0000 46%,#0002 80%,#0004),var(--cinta);box-shadow:0 5px 12px -5px #0007}
+
+.cajas{padding:64px clamp(16px,4vw,56px) 60px;max-width:1500px;margin:auto}
+.cajas h2{max-width:9em}
+.mesa{display:grid;grid-template-columns:1fr 1.18fr;gap:30px 10px;margin-top:48px;align-items:end}
+.mesa__6,.mesa__15{grid-column:1/-1}.mesa__6{width:84%}
+.mesa a{position:relative;display:block;color:inherit;text-decoration:none}
+.mesa img{width:100%;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.mesa a:hover img{transform:translateY(-10px) rotate(-1deg)}
+.etiqueta{position:relative;display:inline-grid;padding:12px 20px 13px 36px;background:radial-gradient(circle at 17px 50%,#fdf9f3 5px,#0000 5.6px),repeating-linear-gradient(93deg,#0000 0 5px,#8a4f2a0f 5px 6px),#e9c39c;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 72%,0 28%);color:#4e2415;border:0;text-align:left;font:inherit;line-height:1.15}
+.etiqueta em{font-style:normal;font-weight:700}
+.etiqueta strong{font:700 1.75rem/1.05 'Sansita Swashed Variable',cursive}
+.etiqueta strong.chico{font-size:1.12rem;padding:4px 0}
+.mesa .etiqueta{margin:10px 0 0 4px}
+.mesa__2 .etiqueta,.mesa__3 .etiqueta{padding:10px 10px 10px 30px}
+.cajas__nota{margin-top:30px!important;max-width:30rem}
+
+.disenos{padding:64px clamp(16px,4vw,56px) 84px}
+.donas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;margin:24px auto 0;max-width:1400px}
+.donas li:nth-child(3n+2){translate:0 30px}
+.donas a{display:block;color:inherit;text-align:center;text-decoration:none;font-weight:700;font-size:.95rem;line-height:1.15}
+.donas img{width:100%;filter:drop-shadow(0 12px 9px #0005);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.donas a:hover img{transform:rotate(50deg) scale(1.08)}
+.donas span{display:inline-block;padding:3px 8px;background:var(--papel)}
+
+.brocheta{display:grid;background:color-mix(in srgb,var(--cinta) 14%,#fdf6ec);overflow:clip}
+.brocheta__foto img{width:118%;max-width:none;margin:0 -18% -6% 0}
+.brocheta__txt{padding:0 22px 60px}
+.brocheta__txt p{max-width:27rem;margin:12px 0!important}
+.brocheta__txt .brocheta__precio{font:700 3.2rem/1 'Sansita Swashed Variable',cursive}
+.enlace{display:block;width:fit-content;margin-top:18px;padding:10px 0;color:inherit;font-weight:700;text-underline-offset:4px}
+
+.producto{display:grid;gap:10px;padding:64px 22px;max-width:1300px;margin:auto;align-items:center}
+.producto__foto{max-width:300px;width:74%;margin:auto}.producto__foto svg{width:100%;height:auto}
+.producto p{max-width:30rem;margin-top:12px}
+.producto ul{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.producto button{cursor:pointer;transition:transform .2s}.producto button:hover{transform:rotate(-2deg)}
+.etiqueta small{font-weight:700;font-size:.86rem;margin-top:5px;text-decoration:underline;text-underline-offset:3px}
+
+.recetario{background:#f3c6cb}
+.recetario a{display:flex;flex-wrap:wrap;gap:26px 44px;align-items:center;justify-content:center;padding:54px 22px;color:#4e2c20;text-decoration:none}
+.recetario__txt{display:grid;gap:8px;max-width:24rem}
+.recetario strong{font-size:clamp(2.2rem,5vw,3.6rem);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.librito{position:relative;display:grid;place-items:center;align-content:center;gap:10px;width:176px;aspect-ratio:.72;padding:18px;border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#0003 0 4px,#fff3 8px 12px,#0000 18px),#e2788f;color:#fff;box-shadow:7px 7px 0 -2px #fffaf3,9px 9px 0 -2px #d9b9a4,0 26px 30px -16px #4e2c2099;rotate:-5deg;transition:rotate .4s}
+a:hover .librito{rotate:2deg}
+.librito b{font:700 1.5rem 'Sansita Swashed Variable',cursive}
+
+.pie{padding:72px 22px 40px;text-align:center}
+.pie__titulo{font-size:clamp(2.3rem,7vw,4.6rem);margin-bottom:24px!important}
+.pie__datos{display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center;margin-top:44px!important}
+.pie__datos a{color:inherit;padding:10px 0;text-underline-offset:4px;background:var(--papel)}
+
+@media (min-width:900px){
+  .barra nav{display:flex}.pedido{margin-left:0}
+  .portada{grid-template:auto auto 1fr auto/minmax(0,.78fr) minmax(0,1.22fr);justify-items:start;padding-top:0;height:min(860px,calc(100svh - 94px));min-height:600px}
+  .portada__txt{grid-area:1/1;padding:11vh 0 0 clamp(24px,5vw,80px);text-align:left}
+  .portada h1{font-size:clamp(3.6rem,5.9vw,6.8rem)}
+  .portada__txt p{margin:20px 0 0;font-size:1.15rem}
+  .portada__caja{grid-area:1/2/4/3;height:100%;margin-left:-4vw;width:calc(100% + 4vw)}
+  .portada .boton{grid-area:2/1;margin:30px 0 0 clamp(24px,5vw,80px)}
+  .rollos{grid-area:4/1/5/3;padding:0 clamp(24px,5vw,80px);margin:0;gap:14px}
+  .rollo i{height:78px}.rollo:hover i{height:88px}.rollo[aria-pressed=true] i{height:112px}
+  .mesa{grid-template-columns:.74fr 1fr 1fr 1.42fr;gap:20px}
+  .mesa__6,.mesa__15{grid-column:auto;width:auto}
+  .cajas{padding-block:100px 80px}
+  .donas{grid-template-columns:repeat(5,1fr);gap:20px}
+  .donas li:nth-child(3n+2){translate:none}.donas li:nth-child(even){translate:0 44px}
+  .disenos{padding-block:96px 130px}
+  .brocheta{grid-template-columns:1fr 1.15fr;align-items:center}
+  .brocheta__foto{grid-area:1/2}.brocheta__foto img{width:min(100%,760px);margin:0 0 -4% auto}
+  .brocheta__txt{padding:60px 0 60px clamp(24px,8vw,130px)}
+  .brocheta__txt p{font-size:1.15rem}
+  .producto{grid-template-columns:.8fr 1.2fr;padding-block:100px}
+}
+@media (prefers-reduced-motion:reduce){.tienda *{transition:none!important}}

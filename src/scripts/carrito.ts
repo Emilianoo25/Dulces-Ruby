@@ -46,6 +46,15 @@ export interface ComboEvento {
   cajas: number;
   tarjeta: string;
 }
+/** Caja o brocheta armada en el 3D (precio null = a confirmar) */
+export interface Armada {
+  id: string;
+  nombre: string;
+  tema: string;
+  precio: number | null;
+  foto: string;
+  donas: [number, string][];
+}
 /** Renglón de combo ya resuelto: texto, plata conocida y si algo queda a confirmar */
 export interface LineaCombo {
   titulo: string;
@@ -83,6 +92,7 @@ interface DatosCliente {
 
 const CLAVE_CARRITO = 'dr-carrito-v1';
 const CLAVE_COMBOS = 'dr-combos-v1';
+const CLAVE_ARMADAS = 'dr-armadas-v1';
 const CLAVE_CLIENTE = 'dr-cliente-v1';
 const MAX_POR_ITEM = 99;
 const MAX_UNIDADES = 600;
@@ -186,9 +196,9 @@ export function sugerencia(opciones: ItemCatalogo[], unidades: number): { k: num
   return null;
 }
 
-export function armarMensaje(lineas: { it: ItemCatalogo; n: number }[], d: DatosCliente, combos: LineaCombo[] = []): string {
-  const total = lineas.reduce((s, l) => s + l.it.precio * l.n, 0) + combos.reduce((s, c) => s + c.monto, 0);
-  const aConfirmar = combos.some((c) => c.aConfirmar);
+export function armarMensaje(lineas: { it: ItemCatalogo; n: number }[], d: DatosCliente, combos: LineaCombo[] = [], armadas: Armada[] = []): string {
+  const total = lineas.reduce((s, l) => s + l.it.precio * l.n, 0) + combos.reduce((s, c) => s + c.monto, 0) + armadas.reduce((s, a) => s + (a.precio ?? 0), 0);
+  const aConfirmar = combos.some((c) => c.aConfirmar) || armadas.some((a) => a.precio === null);
   const envio = d.entrega === 'envio';
   const partes = [
     '¡Hola Dulce Ruby! 👋 Te hago este pedido desde la página:',
@@ -197,6 +207,7 @@ export function armarMensaje(lineas: { it: ItemCatalogo; n: number }[], d: Datos
       `• 🎉 Combo cumple: ${c.titulo} — ${c.aConfirmar ? (c.monto ? `${pesos(c.monto)} + a confirmar` : 'precio a confirmar') : pesos(c.monto)}`,
       ...c.detalle.map((x) => `   ${x}`),
     ]),
+    ...armadas.flatMap((a) => [`• ${a.nombre}, ${a.tema} — ${a.precio === null ? 'precio a confirmar' : pesos(a.precio)}`, `   ${a.donas.map(([n, x]) => `${n} ${x}`).join(', ')}`]),
     ...lineas.map((l) => `• ${nombreLinea(l.it, l.n)} — ${pesos(l.it.precio * l.n)}`),
     '',
     `*Total: ${pesos(total)}*${aConfirmar ? ' + lo que está a confirmar' : ''}${envio ? ' (sin el envío)' : ''}`,
@@ -284,15 +295,17 @@ export function initCarrito(): void {
   const ev = catalogo.eventos;
   const combos: ComboEvento[] = (leer<ComboEvento[]>(CLAVE_COMBOS) ?? []).filter((c) => ev?.formatos.some((f) => f.id === c.formatoId));
   const guardarCombos = () => guardar(CLAVE_COMBOS, combos);
+  const armadas: Armada[] = leer<Armada[]>(CLAVE_ARMADAS) ?? [];
+  const guardarArmadas = () => guardar(CLAVE_ARMADAS, armadas);
   const lineasCombo = () => (ev ? combos.map((c) => ({ c, l: resolverCombo(c, ev)! })).filter((x) => x.l) : []);
-  const aConfirmar = () => lineasCombo().some((x) => x.l.aConfirmar);
+  const aConfirmar = () => lineasCombo().some((x) => x.l.aConfirmar) || armadas.some((a) => a.precio === null);
 
   const lineas = () =>
     catalogo.items.filter((it) => (carrito[it.key] ?? 0) > 0).map((it) => ({ it, n: carrito[it.key] }));
-  const total = () => lineas().reduce((s, l) => s + l.it.precio * l.n, 0) + lineasCombo().reduce((s, x) => s + x.l.monto, 0);
-  const cantidad = () => lineas().reduce((s, l) => s + l.n, 0) + combos.length;
-  const textoTotal = () => (aConfirmar() ? `${pesos(total())} + a confirmar` : pesos(total()));
-  const hayAlgo = () => lineas().length > 0 || combos.length > 0;
+  const total = () => lineas().reduce((s, l) => s + l.it.precio * l.n, 0) + lineasCombo().reduce((s, x) => s + x.l.monto, 0) + armadas.reduce((s, a) => s + (a.precio ?? 0), 0);
+  const cantidad = () => lineas().reduce((s, l) => s + l.n, 0) + combos.length + armadas.length;
+  const textoTotal = () => (aConfirmar() ? (total() ? `${pesos(total())} + a confirmar` : 'A confirmar') : pesos(total()));
+  const hayAlgo = () => cantidad() > 0;
 
   /* ── pintar ─────────────────────────────────────────── */
   function pintar() {
@@ -334,7 +347,7 @@ export function initCarrito(): void {
       e.hidden = n === 0;
       e.textContent = String(n);
     });
-    $$<HTMLElement>('[data-cart-label]').forEach((e) => (e.textContent = n ? `Tu pedido · ${pesos(total())}${aConfirmar() ? '+' : ''}` : 'Hacé tu pedido'));
+    $$<HTMLElement>('[data-cart-label]').forEach((e) => (e.textContent = n ? `Tu pedido${total() ? ` · ${pesos(total())}${aConfirmar() ? '+' : ''}` : ''}` : 'Hacé tu pedido'));
     html.classList.toggle('cart-has-items', n > 0);
 
     // Lista del carrito
@@ -355,7 +368,23 @@ export function initCarrito(): void {
       </li>`,
       )
       .join('');
-    $('[data-cart-items]').innerHTML = htmlCombos + ls
+    const htmlArmadas = armadas
+      .map(
+        (a) => `
+      <li class="dr-cart__item dr-cart__item--combo">
+        <span class="dr-cart__emoji" aria-hidden="true"><img src="/fotos/3d/${esc(a.foto)}.webp" alt="" width="44" height="44" /></span>
+        <span class="dr-cart__info">
+          <strong>${esc(a.nombre)}, ${esc(a.tema)}</strong>
+          <small>${esc(a.donas.map(([n, x]) => `${n} ${x}`).join(', '))}</small>
+        </span>
+        <span class="dr-cart__qty">
+          <button type="button" data-armada-quitar="${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+        </span>
+        <span class="dr-cart__sub">${a.precio === null ? 'a confirmar' : pesos(a.precio)}</span>
+      </li>`,
+      )
+      .join('');
+    $('[data-cart-items]').innerHTML = htmlArmadas + htmlCombos + ls
       .map(
         ({ it, n: q }) => `
       <li class="dr-cart__item">
@@ -477,7 +506,9 @@ export function initCarrito(): void {
     if (paso === 'listo') {
       Object.keys(carrito).forEach((k) => delete carrito[k]);
       combos.length = 0;
+      armadas.length = 0;
       guardarCombos();
+      guardarArmadas();
       persistir();
       paso = 'lista';
       pintar();
@@ -537,7 +568,7 @@ export function initCarrito(): void {
     if (d.entrega === 'envio' && d.direccion.length < 4) return error('Para el envío necesitamos la dirección o la zona.', 'direccion');
     guardar(CLAVE_CLIENTE, { nombre: d.nombre, entrega: d.entrega, direccion: d.direccion, pago: d.pago });
 
-    ultimoLink = `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(armarMensaje(lineas(), d, lineasCombo().map((x) => x.l)))}`;
+    ultimoLink = `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(armarMensaje(lineas(), d, lineasCombo().map((x) => x.l), armadas))}`;
     $<HTMLAnchorElement>('[data-cart-wa]').href = ultimoLink;
     // (sin 'noopener' en features: con eso window.open devuelve null aunque abra)
     const ventana = window.open(ultimoLink, '_blank');
@@ -550,7 +581,7 @@ export function initCarrito(): void {
   /* ── eventos (delegados) ────────────────────────────── */
   document.addEventListener('click', (e) => {
     const t = (e.target as Element | null)?.closest<HTMLElement>(
-      '[data-add], [data-menos], [data-sumar], [data-cart-open], [data-cart-close], [data-cart-step], [data-cart-vaciar], [data-cart-nuevo], [data-cart-ver-productos]',
+      '[data-add], [data-menos], [data-sumar], [data-cart-open], [data-cart-close], [data-cart-step], [data-cart-vaciar], [data-cart-nuevo], [data-cart-ver-productos], [data-armada-quitar]',
     );
     if (!t) return;
     if (t.dataset.add !== undefined) {
@@ -563,6 +594,10 @@ export function initCarrito(): void {
       e.preventDefault();
       const [cat, k] = t.dataset.sumar.split(':');
       sumarUnidades(cat, Number(k), undefined, true);
+    } else if (t.dataset.armadaQuitar) {
+      armadas.splice(armadas.findIndex((a) => a.id === t.dataset.armadaQuitar), 1);
+      guardarArmadas();
+      pintar();
     } else if (t.hasAttribute('data-cart-open')) {
       e.preventDefault();
       abrir(t);
@@ -573,13 +608,17 @@ export function initCarrito(): void {
     } else if (t.hasAttribute('data-cart-vaciar')) {
       Object.keys(carrito).forEach((k) => delete carrito[k]);
       combos.length = 0;
+      armadas.length = 0;
       guardarCombos();
+      guardarArmadas();
       persistir();
       pintar();
     } else if (t.hasAttribute('data-cart-nuevo')) {
       Object.keys(carrito).forEach((k) => delete carrito[k]);
       combos.length = 0;
+      armadas.length = 0;
       guardarCombos();
+      guardarArmadas();
       persistir();
       paso = 'lista';
       pintar();
@@ -594,10 +633,24 @@ export function initCarrito(): void {
     if (e.key === 'Escape' && raiz.classList.contains('is-open')) cerrar();
   });
 
+  // El armador 3D avisa cuando el cliente suma una caja
+  document.addEventListener('dr-armada', (e) => {
+    const a = (e as CustomEvent<Omit<Armada, 'id'>>).detail;
+    armadas.push({ ...a, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+    guardarArmadas();
+    pintar();
+    avisar(`${a.nombre} en tu pedido${a.precio === null ? '' : `: ${pesos(a.precio)}`}`);
+    rebote();
+  });
+
   // Otra pestaña cambió el carrito
   window.addEventListener('storage', (e) => {
     if (e.key === CLAVE_COMBOS) {
       combos.splice(0, combos.length, ...(leer<ComboEvento[]>(CLAVE_COMBOS) ?? []));
+      return pintar();
+    }
+    if (e.key === CLAVE_ARMADAS) {
+      armadas.splice(0, armadas.length, ...(leer<Armada[]>(CLAVE_ARMADAS) ?? []));
       return pintar();
     }
     if (e.key !== CLAVE_CARRITO) return;

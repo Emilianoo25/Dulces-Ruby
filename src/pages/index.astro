@@ -1,817 +1,163 @@
 ---
 /**
- * Dulce Ruby — catálogo en formato recetario (flipbook).
- * Contenido: src/data/catalogo.ts   ·   Estilos: src/styles/catalogo.css
- * Lógica del libro: src/scripts/libro.ts
+ * La tienda. Cada temática es un papel de regalo que viste toda la página.
+ * Contenido: src/data/catalogo.ts · Estilos: src/styles/tienda.css · El recetario (libro) vive en /catalogo/
  */
 import '@fontsource-variable/dancing-script';
 import '@fontsource-variable/quicksand';
-import '@fontsource-variable/caveat';
+import '@fontsource-variable/sansita-swashed';
 import '../styles/catalogo.css';
-
-import Foto from '../components/Foto.astro';
+import '../styles/tienda.css';
+import Carrito from '../components/Carrito.astro';
 import Ilustracion from '../components/Ilustracion.astro';
-import WaIcon from '../components/WaIcon.astro';
-import BolsaIcon from '../components/BolsaIcon.astro';
-import {
-  marca,
-  categorias,
-  promosExtra,
-  eventos,
-  lugares,
-  formatoPesos,
-  linkWhatsapp,
-  ahorro,
-  precioPorUnidad,
-  precioDesde,
-  mejorOpcion,
-  claveOpcion,
-} from '../data/catalogo';
+import { marca, categorias, temas, temaDelMes, precioBrocheta, lugares, formatoPesos, linkWhatsapp, claveOpcion, type Caja } from '../data/catalogo';
+import { cssTemas } from '../data/papel';
+import { DONAS } from '../scripts/vidriera/dona.js';
 
-// ── Mapa de páginas ─────────────────────────────────────────
-// 0 tapa · 1 bienvenida · 2 índice · 2 págs por producto · promos · [dónde] · pedir · [próximamente] · contratapa
-//
-// "Dónde" aparece sólo cuando hay lugares cargados (no "pendiente") en src/data/catalogo.ts.
-// El libro necesita una cantidad PAR de páginas (tapa y contratapa van solas), así que
-// "Dónde" y "Próximamente" se muestran u ocultan juntas.
-const N = categorias.length;
-const lugaresCargados = lugares.filter((l) => !l.pendiente);
-const mostrarDonde = lugaresCargados.length > 0;
-const mostrarProximo = mostrarDonde;
-
-let siguiente = 3 + N * 2;
-const P = {
-  tapa: 0,
-  bienvenida: 1,
-  indice: 2,
-  cat: (i: number) => 3 + i * 2,
-  eventos: siguiente++,
-  eventos2: siguiente++,
-  promos: siguiente++,
-  donde: mostrarDonde ? siguiente++ : -1,
-  pedir: siguiente++,
-  proximo: mostrarProximo ? siguiente++ : -1,
-  contratapa: siguiente++,
-};
-const totalPaginas = P.contratapa + 1;
-const lado = (i: number) => (i % 2 === 1 ? 'is-left' : 'is-right');
-
-const secciones = [
-  { id: 'inicio', menu: 'Inicio', emoji: '📖', page: P.tapa },
-  ...categorias.map((c, i) => ({ id: c.id, menu: c.menu, emoji: c.emoji, page: P.cat(i) })),
-  { id: 'eventos', menu: 'Cumples', emoji: '🎉', page: P.eventos },
-  { id: 'promos', menu: 'Promos', emoji: '🎁', page: P.promos },
-  ...(mostrarDonde ? [{ id: 'donde', menu: 'Dónde', emoji: '📍', page: P.donde }] : []),
-  { id: 'pedir', menu: 'Pedir', emoji: '💬', page: P.pedir },
-];
-
-const indice = [
-  ...categorias.map((c, i) => ({ label: c.titulo, emoji: c.emoji, page: P.cat(i) })),
-  { label: 'Cumpleaños y eventos', emoji: '🎉', page: P.eventos },
-  { label: 'Promos', emoji: '🎁', page: P.promos },
-  ...(mostrarDonde ? [{ label: 'Dónde encontrarnos', emoji: '📍', page: P.donde }] : []),
-  { label: 'Cómo pedir', emoji: '💬', page: P.pedir },
-];
-
-// ── Carrito: catálogo que usa el script del pedido ─────────
-const catChipitas = categorias.find((c) => c.id === 'chipitas');
-const docenaChipitas = catChipitas?.opciones.find((o) => o.cantidad === 12);
-const catalogoCarrito = {
-  eventos: {
-    minimo: eventos.minimo,
-    cantidades: eventos.cantidades,
-    formatos: eventos.formatos.map((fm) => ({ id: fm.id, nombre: fm.nombre, precio: fm.precio, conTarjeta: !!fm.conTarjeta })),
-    caja: { nombre: eventos.caja.nombre, precio: eventos.caja.precio },
-    chipitas: catChipitas && docenaChipitas ? { key: claveOpcion(catChipitas, docenaChipitas), precio: docenaChipitas.precio } : null,
-  },
-  whatsapp: marca.whatsapp,
-  primeraSeccion: categorias[0]?.id ?? 'inicio',
-  items: categorias.flatMap((c) =>
-    c.opciones.map((o) => ({
-      key: claveOpcion(c, o),
-      cat: c.id,
-      producto: c.titulo,
-      emoji: c.emoji,
-      opcion: o.nombre,
-      unidades: o.cantidad,
-      precio: o.precio,
-      aparte: !!o.aparte,
-    })),
-  ),
-};
-
-// ── Meta / SEO ──────────────────────────────────────────────
-const titulo = `${marca.nombre} · Catálogo de ${categorias.map((c) => c.titulo.toLowerCase()).join(' y ')}`;
-const descripcion = `Mirá nuestros productos, precios y promos en formato recetario, y hacé tu pedido por WhatsApp al ${marca.telefonoVisible}.`;
+const cajas: { id: Caja; n: number }[] = [{ id: 'visor2', n: 2 }, { id: 'visor3', n: 3 }, { id: 'visor6', n: 6 }, { id: 'caja15', n: 15 }];
 const site = 'https://dulces-ruby.vercel.app';
-const canonical = new URL('/', site).toString();
-const ogImage = new URL('/og.jpg', site).toString();
-const telIntl = '+' + marca.whatsapp;
-
+const titulo = `${marca.nombre}, mini donas y chipitas para regalar`;
+const descripcion = 'Mini donas decoradas a mano en caja con moño. Elegí la temática, abrí la caja en 3D, poné las donas que quieras y pedila por WhatsApp.';
+const otros = categorias.filter((c) => c.id !== 'donas');
+const retiros = lugares.filter((l) => !l.pendiente);
 const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Bakery',
-  name: marca.nombre,
-  url: canonical,
-  image: new URL('/logo.webp', site).toString(),
-  telephone: telIntl,
-  priceRange: '$',
-  makesOffer: categorias.flatMap((c) =>
-    c.opciones.map((o) => ({
-      '@type': 'Offer',
-      price: o.precio,
-      priceCurrency: 'ARS',
-      itemOffered: { '@type': 'Product', name: `${c.titulo} — ${o.nombre}` },
-    })),
-  ),
+  '@context': 'https://schema.org', '@type': 'Bakery', name: marca.nombre, url: site + '/', image: site + '/logo.webp', telephone: '+' + marca.whatsapp, priceRange: '$',
+  makesOffer: temas.flatMap((t) => cajas.filter((c) => t.precios[c.id]).map((c) => ({ '@type': 'Offer', price: t.precios[c.id], priceCurrency: 'ARS', itemOffered: { '@type': 'Product', name: `Caja de ${c.n} mini donas, ${t.nombre}` } }))),
 };
-
-// ── Granitas de fondo (determinísticas) ─────────────────────
-const sprColors = ['#8EC1E6', '#F3D37A', '#F49FB6', '#A9DCC4', '#FFFFFF', '#E8A0AE'];
-let s = 11;
-const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-const granitas = Array.from({ length: 22 }, (_, i) => ({
-  left: (r() * 100).toFixed(1),
-  delay: (-r() * 22).toFixed(1),
-  dur: (14 + r() * 14).toFixed(1),
-  rot: Math.round(r() * 360),
-  color: sprColors[i % sprColors.length],
-  scale: (0.7 + r() * 0.8).toFixed(2),
-}));
 ---
 <!doctype html>
-<html lang="es-AR" class="dr-root">
+<html lang="es-AR" class="dr-root" data-tema="clasicas">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F3C6CB" />
-    <meta name="color-scheme" content="light" />
-
+    <link rel="canonical" href={site + '/'} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={site + '/'} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`Logo de ${marca.nombre}: un gatito asomado a una mini dona`} />
+    <meta property="og:image" content={site + '/og.jpg'} />
     <meta property="og:locale" content="es_AR" />
-    <meta property="og:site_name" content={marca.nombre} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={titulo} />
-    <meta name="twitter:description" content={descripcion} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/logo.webp" type="image/webp" />
-
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <script is:inline>
-      // Orientación inicial antes del primer paint (evita salto de layout)
-      document.documentElement.classList.add(
-        'js',
-        window.matchMedia('(min-width: 820px)').matches ? 'is-landscape' : 'is-portrait'
-      );
+    <style is:inline set:html={cssTemas}></style>
+    <script is:inline define:vars={{ temaDelMes, ids: temas.map((t) => t.id) }}>
+      let t; try { t = sessionStorage.rubyTema } catch {}
+      document.documentElement.dataset.tema = ids.includes(t) ? t : temaDelMes[new Date().getMonth() + 1] || 'clasicas';
+      // Enlaces viejos del recetario (dulces-ruby.vercel.app/#eventos)
+      if (['#eventos', '#promos', '#temas', '#pedir', '#combo', '#donde'].includes(location.hash)) location.replace('/catalogo/' + location.hash);
     </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-
-  <body class="dr">
-    <!-- Fondo: granitas cayendo -->
-    <div class="dr-bg" aria-hidden="true">
-      <div class="dr-bg__glow"></div>
-      {granitas.map((g) => (
-        <span
-          class="dr-granita"
-          style={`--x:${g.left}%;--d:${g.delay}s;--t:${g.dur}s;--r:${g.rot}deg;--c:${g.color};--s:${g.scale}`}
-        ></span>
-      ))}
-    </div>
-
-    <!-- Barra superior + menú -->
-    <header class="dr-top">
-      <div class="dr-top__row">
-        <button class="dr-brand" type="button" data-goto="0" aria-label="Ir a la tapa del catálogo">
-          <img src="/logo-sm.webp" alt="" width="40" height="38" />
-          <span class="dr-brand__name">{marca.nombre}</span>
-        </button>
-        <p class="dr-counter" aria-live="polite"><span data-counter>Tapa</span></p>
-      </div>
-      <nav class="dr-menu" aria-label="Secciones del catálogo">
-        <span class="dr-menu__label">¿Qué se te antoja?</span>
-        <ul class="dr-menu__list">
-          {secciones.map((sec) => (
-            <li>
-              <button type="button" class="dr-chip" data-goto={sec.page} data-chip={sec.id}>
-                <span class="dr-chip__emoji" aria-hidden="true">{sec.emoji}</span>
-                <span>{sec.menu}</span>
-                {sec.id === 'eventos' && <span class="dr-chip__nuevo">nuevo</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+  <body class="tienda">
+    <header class="barra">
+      <a class="barra__logo" href="/"><img src="/logo.webp" alt="" width="52" height="48" /><span>{marca.nombre}</span></a>
+      <nav aria-label="Secciones">
+        <a href="#donas">Cajas</a><a href="#brocheta">Brochetas</a>{otros.map((c) => <a href={`#${c.id}`}>{c.menu}</a>)}<a href="/catalogo/">Recetario</a>
       </nav>
+      <button type="button" class="pedido" data-cart-open><span data-cart-label>Tu pedido</span><b data-cart-count hidden></b></button>
     </header>
 
-    <main class="dr-stage" id="contenido">
-      <div class="dr-loader" aria-hidden="true">
-        <Ilustracion tipo="dona" seed={3} />
-      </div>
-
-      <div class="dr-book-wrap">
-        <div class="dr-book" id="dr-book" data-total={totalPaginas}>
-
-          <!-- 0 · TAPA ─────────────────────────────── -->
-          <div class="dr-page dr-cover" data-density="hard" data-section="inicio">
-            <div class="dr-cover__inner">
-              <span class="dr-cover__stitch" aria-hidden="true"></span>
-              <p class="dr-cover__kicker">Recetario de antojos</p>
-              <img class="dr-cover__logo" src="/logo.webp" alt={`${marca.nombre} — mini donas`} width="560" height="525" />
-              <h1 class="dr-cover__title">Catálogo</h1>
-              <p class="dr-cover__sub">{categorias.map((c) => c.titulo).join(' · ')}</p>
-              <p class="dr-cover__hint"><span>Abrí el libro</span> <span class="dr-cover__arrow" aria-hidden="true">→</span></p>
-            </div>
-          </div>
-
-          <!-- 1 · BIENVENIDA ───────────────────────── -->
-          <div class:list={['dr-page dr-paper', lado(P.bienvenida)]} data-section="inicio">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Bienvenida</span></div>
-              <div class="dr-welcome">
-                <img class="dr-welcome__logo" src="/logo-sm.webp" alt="" width="240" height="225" loading="lazy" />
-                <h2 class="dr-script dr-h1">¡Hola!</h2>
-                <p class="dr-lead">Qué lindo que pases por acá.</p>
-                <p>
-                  Este es nuestro <strong>recetario-catálogo</strong>: pasá las páginas o usá el menú de arriba
-                  para ir directo a lo que se te antoja.
-                </p>
-                <div class="dr-stamp dr-stamp--rect dr-stamp--rose dr-reveal" style="--i:2">
-                  <span>Ya estoy</span><strong>tomando pedidos</strong>
-                </div>
-                <p class="dr-hand dr-welcome__sign">— Ruby ♡</p>
-              </div>
-              <div class="dr-folio">{P.bienvenida}</div>
-            </div>
-          </div>
-
-          <!-- 2 · ÍNDICE ───────────────────────────── -->
-          <div class:list={['dr-page dr-paper dr-paper--lined', lado(P.indice)]} data-section="inicio">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Índice</span></div>
-              <h2 class="dr-script dr-h1">Índice</h2>
-              <p class="dr-muted">Tocá una sección para ir directo.</p>
-              <ol class="dr-toc">
-                {indice.map((it) => (
-                  <li>
-                    <button type="button" class="dr-toc__btn" data-goto={it.page}>
-                      <span class="dr-toc__emoji" aria-hidden="true">{it.emoji}</span>
-                      <span class="dr-toc__label">{it.label}</span>
-                      <span class="dr-toc__dots" aria-hidden="true"></span>
-                      <span class="dr-toc__num">{it.page}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <p class="dr-hand dr-toc__note">
-                <span class="only-portrait">Tip: deslizá con el dedo para pasar 👉</span>
-                <span class="only-landscape">Tip: arrastrá la esquina para pasar 👉</span>
-              </p>
-              <div class="dr-folio">{P.indice}</div>
-            </div>
-          </div>
-
-          <!-- PRODUCTOS: 2 páginas por categoría ──── -->
-          {categorias.map((c, i) => {
-            const best = mejorOpcion(c);
-            return (
-              <>
-                <div class:list={['dr-page dr-paper', lado(P.cat(i))]} data-section={c.id}>
-                  <div class="dr-page__inner">
-                    <div class="dr-runner"><span>{marca.nombre}</span><span>Receta Nº {i + 1}</span></div>
-                    <p class="dr-eyebrow">{c.emoji} Receta Nº {i + 1}</p>
-                    <h2 class="dr-script dr-h1">{c.titulo}</h2>
-                    <p class="dr-bajada">{c.bajada}</p>
-                    <div class="dr-hero-photo">
-                      <Foto
-                        src={c.foto}
-                        alt={`Foto de ${c.titulo}`}
-                        ilustracion={c.ilustracion}
-                        caption={`${c.titulo.toLowerCase()} ♡`}
-                        tilt={i % 2 ? 2.5 : -2.5}
-                        seed={i + 5}
-                      />
-                      <div class="dr-stamp dr-stamp--choco dr-hero-photo__stamp dr-reveal" style="--i:1">
-                        <span>desde</span><strong>{formatoPesos(precioDesde(c))}</strong>
-                      </div>
-                    </div>
-                    <p class="dr-desc">{c.descripcion}</p>
-                    <p class="dr-next-hint only-portrait" aria-hidden="true">Pasá la página para ver precios →</p>
-                    <div class="dr-folio">{P.cat(i)}</div>
-                  </div>
-                </div>
-
-                <div class:list={['dr-page dr-paper dr-paper--lined', lado(P.cat(i) + 1)]} data-section={c.id}>
-                  <div class="dr-page__inner">
-                    <div class="dr-runner"><span>{marca.nombre}</span><span>{c.titulo}</span></div>
-                    {c.opciones.length < 4 && <p class="dr-eyebrow">Lista de precios</p>}
-                    <h2 class:list={['dr-script dr-h2', c.opciones.length >= 4 && 'dr-h2--compacto']}>{c.emoji} {c.titulo}</h2>
-                    <ul class:list={['dr-prices', c.opciones.length >= 4 && 'dr-prices--compacta']}>
-                      {c.opciones.map((o, j) => {
-                        const ah = ahorro(c, o);
-                        return (
-                          <li class:list={['dr-price', o === best && o.cantidad > 1 && 'is-best']}>
-                            {o === best && o.cantidad > 1 && <span class="dr-price__flag dr-pop" style="--i:3">Mejor precio</span>}
-                            <div class="dr-price__line">
-                              <span class="dr-price__name">{o.nombre}</span>
-                              <span class="dr-price__dots" aria-hidden="true"></span>
-                              <span class="dr-price__amount">{formatoPesos(o.precio)}</span>
-                            </div>
-                            <div class="dr-price__meta">
-                              {o.cantidad > 1 && <span class="dr-price__unit">{formatoPesos(precioPorUnidad(o))} c/u</span>}
-                              {ah > 0 && <span class="dr-tag dr-pop" style={`--i:${j}`}>Ahorrás {formatoPesos(ah)}</span>}
-                              <span class="dr-add" data-add-wrap={claveOpcion(c, o)}>
-                                <button type="button" class="dr-price__order" data-add={claveOpcion(c, o)} aria-label={`Agregar ${o.nombre} de ${c.titulo} al pedido`}>
-                                  + Agregar
-                                </button>
-                                <span class="dr-add__step">
-                                  <button type="button" data-menos={claveOpcion(c, o)} aria-label={`Quitar una ${o.nombre}`}>−</button>
-                                  <span class="dr-add__n" data-qty-of={claveOpcion(c, o)}>0</span>
-                                  <button type="button" data-add={claveOpcion(c, o)} aria-label={`Sumar una ${o.nombre}`}>+</button>
-                                </span>
-                              </span>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div class="dr-llevas" data-llevas-of={c.id}>
-                      {c.nota && <p class="dr-hand dr-note dr-llevas__nota"><span class="dr-note__arrow" aria-hidden="true">↖</span> {c.nota}</p>}
-                      <div class="dr-llevas__box" data-llevas-box aria-live="polite"></div>
-                      <button type="button" class="dr-btn dr-btn--wa dr-llevas__btn" data-cart-open>
-                        <BolsaIcon /> <span>Ver mi pedido</span>
-                      </button>
-                    </div>
-                    {c.opciones.length < 4 && (
-                      <button type="button" class="dr-cross" data-goto={P.eventos}>
-                        <span class="dr-cross__emoji" aria-hidden="true">🎉</span>
-                        <span><strong>¿Es para un cumple?</strong> Mirá los souvenirs y armá tu combo</span>
-                        <span class="dr-cross__arrow" aria-hidden="true">→</span>
-                      </button>
-                    )}
-                    <div class="dr-folio">{P.cat(i) + 1}</div>
-                  </div>
-                </div>
-              </>
-            );
-          })}
-
-          <!-- CUMPLEAÑOS Y EVENTOS ─────────────────── -->
-          <div class:list={['dr-page dr-paper', lado(P.eventos)]} data-section="eventos">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Cumpleaños</span></div>
-              <p class="dr-eyebrow">🎉 Souvenirs dulces</p>
-              <h2 class="dr-script dr-h1 dr-h1--sm">{eventos.titulo}</h2>
-              <ul class="dr-ev-formatos">
-                {eventos.formatos.map((fm, i) => (
-                  <li class="dr-ev-formato">
-                    <span class="dr-ev-formato__foto" style={`--tilt:${i % 2 ? 2 : -2}deg`}>
-                      {fm.foto ? <img src={fm.foto} alt={fm.nombre} loading="lazy" decoding="async" /> : <Ilustracion tipo={fm.ilustracion} seed={i + 3} />}
-                    </span>
-                    <strong>{fm.nombre}</strong>
-                    <em>{fm.detalle}</em>
-                    <span class:list={['dr-ev-precio', fm.precio === null && 'is-consultar']}>
-                      {fm.precio === null ? 'a confirmar' : `${formatoPesos(fm.precio)} c/u`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div class="dr-folio">{P.eventos}</div>
-            </div>
-          </div>
-
-          <div class:list={['dr-page dr-paper dr-paper--lined', lado(P.eventos2)]} data-section="eventos">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Armá tu combo</span></div>
-              <p class="dr-eyebrow">🎈 Para tu fiesta</p>
-              <h2 class="dr-script dr-h2">Armá tu combo</h2>
-              <ol class="dr-ev-pasos">
-                <li><span>1</span> Elegí el formato</li>
-                <li><span>2</span> ¿Cuántos? <em>{eventos.cantidades.join(' · ')}</em></li>
-                <li><span>3</span> Sumá caja y chipitas</li>
-              </ol>
-              <div class="dr-ev-caja">
-                <span class="dr-ev-caja__foto">
-                  {eventos.caja.foto ? <img src={eventos.caja.foto} alt={eventos.caja.nombre} loading="lazy" decoding="async" /> : <Ilustracion tipo="caja" />}
-                </span>
-                <span class="dr-ev-caja__txt">
-                  <strong>{eventos.caja.nombre}</strong>
-                  <em>{eventos.caja.detalle}</em>
-                  <span class:list={['dr-ev-precio', eventos.caja.precio === null && 'is-consultar']}>
-                    {eventos.caja.precio === null ? 'a confirmar' : formatoPesos(eventos.caja.precio)}
-                  </span>
-                </span>
-              </div>
-              {eventos.nota && <p class="dr-hand dr-ev-nota">{eventos.nota}</p>}
-              <button type="button" class="dr-btn dr-btn--wa dr-btn--big" data-combo-open>
-                <span aria-hidden="true">🎉</span> <span>Armar mi combo</span>
-              </button>
-              <div class="dr-folio">{P.eventos2}</div>
-            </div>
-          </div>
-
-          <!-- PROMOS ───────────────────────────────── -->
-          <div class:list={['dr-page dr-paper', lado(P.promos)]} data-section="promos">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Promos</span></div>
-              <p class="dr-eyebrow">🎁 Las que más convienen</p>
-              <h2 class="dr-script dr-h1">Promos</h2>
-              <p class="dr-muted dr-sub">Tocá una promo para sumarla a tu pedido.</p>
-              <div class="dr-coupons">
-                {categorias.map((c, i) => {
-                  const o = mejorOpcion(c);
-                  const ah = ahorro(c, o);
-                  return (
-                    <button type="button" class="dr-coupon" data-add={claveOpcion(c, o)} aria-label={`Agregar ${o.nombre} de ${c.titulo} al pedido`}>
-                      <span class="dr-coupon__badge" data-badge-of={claveOpcion(c, o)} hidden></span>
-                      <span class="dr-coupon__emoji" aria-hidden="true">{c.emoji}</span>
-                      <span class="dr-coupon__body">
-                        <span class="dr-coupon__title">{o.nombre}</span>
-                        <span class="dr-coupon__meta">
-                          {c.titulo}{o.cantidad > 1 && ` · ${formatoPesos(precioPorUnidad(o))} c/u`}
-                        </span>
-                      </span>
-                      <span class="dr-coupon__price">
-                        <strong>{formatoPesos(o.precio)}</strong>
-                        {ah > 0 && <em class="dr-pop" style={`--i:${i}`}>Ahorrás {formatoPesos(ah)}</em>}
-                      </span>
-                    </button>
-                  );
-                })}
-                <button type="button" class="dr-coupon dr-coupon--alt" data-goto={P.eventos}>
-                  <span class="dr-coupon__flag">Cumpleaños</span>
-                  <span class="dr-coupon__emoji" aria-hidden="true">🎉</span>
-                  <span class="dr-coupon__body">
-                    <span class="dr-coupon__title">Souvenirs para tu fiesta</span>
-                    <span class="dr-coupon__meta">Palitos y bolsitas desde {eventos.minimo} unidades</span>
-                  </span>
-                  <span class="dr-coupon__price"><em class="dr-coupon__ask">Ver</em></span>
-                </button>
-                {promosExtra.map((p) => (
-                  <a class="dr-coupon dr-coupon--alt" href={linkWhatsapp(p.mensaje)} target="_blank" rel="noopener">
-                    {p.sello && <span class="dr-coupon__flag">{p.sello}</span>}
-                    <span class="dr-coupon__emoji" aria-hidden="true">✨</span>
-                    <span class="dr-coupon__body">
-                      <span class="dr-coupon__title">{p.titulo}</span>
-                      <span class="dr-coupon__meta">{p.detalle}</span>
-                    </span>
-                    <span class="dr-coupon__price">
-                      {p.precio ? <strong>{formatoPesos(p.precio)}</strong> : <em class="dr-coupon__ask">Consultar</em>}
-                    </span>
-                  </a>
-                ))}
-              </div>
-              <div class="dr-folio">{P.promos}</div>
-            </div>
-          </div>
-
-          <!-- DÓNDE (sólo con lugares cargados) ─────── -->
-          {mostrarDonde && (
-          <div class:list={['dr-page dr-paper dr-paper--grid', lado(P.donde)]} data-section="donde">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Dónde</span></div>
-              <p class="dr-eyebrow">📍 Puntos de entrega</p>
-              <h2 class="dr-script dr-h1 dr-h1--sm">¿Dónde nos encontrás?</h2>
-              <svg class="dr-map" viewBox="0 6 300 74" aria-hidden="true">
-                <path d="M10,70 C60,20 90,80 140,45 S220,10 250,40" fill="none" stroke="#C9A58F" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" />
-                <circle cx="10" cy="70" r="5" fill="#F49FB6" />
-                <g transform="translate(250 40)">
-                  <g class="dr-map__pin">
-                    <path d="M0,0 C-14,-16 -14,-34 0,-36 C14,-34 14,-16 0,0Z" fill="#7A4B3A" />
-                    <circle cy="-24" r="5.5" fill="#FFF6EC" />
-                  </g>
-                </g>
-              </svg>
-              <ul class="dr-places">
-                {lugares.map((l) => (
-                  <li class:list={['dr-place', l.pendiente && 'is-pending']}>
-                    <span class="dr-place__pin" aria-hidden="true">📍</span>
-                    <span class="dr-place__body">
-                      <strong>{l.nombre}</strong>
-                      <span>{l.pendiente ? 'Próximamente' : l.detalle}</span>
-                    </span>
-                    {l.mapa && !l.pendiente && (
-                      <a class="dr-place__map" href={l.mapa} target="_blank" rel="noopener">Ver mapa</a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <p class="dr-hand dr-note">
-                {lugaresCargados.length ? '¿No te queda cerca?' : '¿Dónde retirar?'} Escribinos y coordinamos.
-              </p>
-              <a class="dr-btn dr-btn--ghost" href={linkWhatsapp('¡Hola Dulce Ruby! 👋 ¿Dónde puedo retirar mi pedido?')} target="_blank" rel="noopener">
-                <WaIcon /> <span>Consultar punto de entrega</span>
-              </a>
-              <div class="dr-folio">{P.donde}</div>
-            </div>
-          </div>
-          )}
-
-          <!-- CÓMO PEDIR ───────────────────────────── -->
-          <div class:list={['dr-page dr-paper', lado(P.pedir)]} data-section="pedir">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Cómo pedir</span></div>
-              <p class="dr-eyebrow">💬 Fácil y rápido</p>
-              <h2 class="dr-script dr-h1">¿Cómo pedir?</h2>
-              <ol class="dr-steps">
-                <li><span class="dr-steps__n dr-pop" style="--i:0">1</span><span><strong>Agregá</strong> lo que quieras a tu pedido.</span></li>
-                <li><span class="dr-steps__n dr-pop" style="--i:1">2</span><span><strong>Completá</strong> tu nombre y cómo lo recibís.</span></li>
-                <li><span class="dr-steps__n dr-pop" style="--i:2">3</span><span><strong>Enviá</strong> el pedido por WhatsApp y coordinamos.</span></li>
-              </ol>
-              <div class="dr-howto-art" aria-hidden="true">
-                <Ilustracion tipo="dona" seed={21} class="dr-howto-art__a" />
-                <Ilustracion tipo="chipa" seed={22} class="dr-howto-art__b" />
-              </div>
-              <button type="button" class="dr-btn dr-btn--wa dr-btn--big" data-cart-open>
-                <BolsaIcon /> <span>Hacer mi pedido</span>
-              </button>
-              <p class="dr-phone">
-                o llamá / escribí al <a href={`tel:${telIntl}`}>{marca.telefonoVisible}</a>
-              </p>
-              {marca.instagram && (
-                <p class="dr-phone">
-                  Instagram: <a href={`https://instagram.com/${marca.instagram}`} target="_blank" rel="noopener">@{marca.instagram}</a>
-                </p>
-              )}
-              <div class="dr-folio">{P.pedir}</div>
-            </div>
-          </div>
-
-          <!-- PRÓXIMAMENTE (va junto con "Dónde" para mantener páginas pares) -->
-          {mostrarProximo && (
-          <div class:list={['dr-page dr-paper dr-paper--lined', lado(P.proximo)]} data-section="pedir">
-            <div class="dr-page__inner">
-              <div class="dr-runner"><span>{marca.nombre}</span><span>Próximamente</span></div>
-              <p class="dr-eyebrow">✨ Se viene</p>
-              <h2 class="dr-script dr-h1">Próximamente…</h2>
-              <div class="dr-soon">
-                <div class="dr-soon__slot" style="--tilt:-3deg"><span>?</span><em>Nuevo antojo</em></div>
-                <div class="dr-soon__slot" style="--tilt:2.5deg"><span>?</span><em>Nuevo sabor</em></div>
-              </div>
-              <p class="dr-hand dr-soon__note">
-                Este recetario va a seguir creciendo: se vienen productos nuevos. ¡Volvé a pasar!
-              </p>
-              <div class="dr-folio">{P.proximo}</div>
-            </div>
-          </div>
-          )}
-
-          <!-- CONTRATAPA ───────────────────────────── -->
-          <div class="dr-page dr-cover dr-cover--back" data-density="hard" data-section="pedir">
-            <div class="dr-cover__inner">
-              <span class="dr-cover__stitch" aria-hidden="true"></span>
-              <img class="dr-cover__logo dr-cover__logo--sm" src="/logo-sm.webp" alt="" width="240" height="225" loading="lazy" />
-              <p class="dr-script dr-back__title">¡Gracias por pasar!</p>
-              <p class="dr-back__text">Armá tu pedido y lo coordinamos por WhatsApp</p>
-              <button type="button" class="dr-btn dr-btn--light" data-cart-open>
-                <BolsaIcon /> <span>Hacer mi pedido</span>
-              </button>
-              <a class="dr-back__tel" href={`tel:${telIntl}`}>{marca.telefonoVisible}</a>
-              <button type="button" class="dr-back__again" data-goto="0">↺ Volver a la tapa</button>
-            </div>
-          </div>
+    <main>
+      <section class="portada papel">
+        <div class="portada__txt">
+          <h1>{temas.map((t) => <span data-de={t.id}>{t.titulo}</span>)}</h1>
+          <p>Decoradas a mano, en caja con moño y etiqueta. Vos elegís cuáles van.</p>
         </div>
-      </div>
+        <div class="portada__caja">
+          {temas.map((t) => <img data-de={t.id} src={`/fotos/3d/visor3-${t.id}.webp`} alt={`Caja de tres mini donas, ${t.nombre}, con moño`} width="624" height="239" loading="lazy" />)}
+          <canvas id="portada" aria-hidden="true"></canvas>
+        </div>
+        <button type="button" class="boton" id="tirar">Tirá del moño</button>
+        <div class="rollos" role="group" aria-label="Elegí la temática">
+          {temas.map((t) => <button type="button" class="rollo" data-tema={t.id}><i></i><span>{t.nombre}</span></button>)}
+        </div>
+      </section>
+      <div class="cinta" aria-hidden="true"></div>
 
-      <p class="dr-hint" data-hint>
-        <span class="dr-hint__hand" aria-hidden="true">👆</span>
-        <span class="only-portrait">Deslizá o tocá la página para pasarla</span>
-        <span class="only-landscape">Hacé clic o arrastrá la esquina para pasar la página</span>
-      </p>
+      <section class="cajas" id="donas">
+        <h2>¿De cuántas la querés?</h2>
+        {temas.map((t) => (
+          <ul class="mesa" data-de={t.id}>
+            {cajas.map((c) => (
+              <li class={`mesa__${c.n}`}>
+                <a href={`/vidriera/#${t.id}/${c.id}`}>
+                  <img src={`/fotos/3d/${c.id}-${t.id}.webp`} alt="" loading="lazy" width={{ visor2: 500, visor3: 624, visor6: 624, caja15: 794 }[c.id]} height={{ visor2: 275, visor3: 239, visor6: 376, caja15: 437 }[c.id]} />
+                  <span class="etiqueta"><em>Caja de {c.n}</em><strong class:list={{ chico: !t.precios[c.id] }}>{t.precios[c.id] ? formatoPesos(t.precios[c.id]!) : 'Consultá el precio'}</strong></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <p class="cajas__nota">Tocá una, se abre y la llenás con las donas que quieras. Reservala con anticipación.</p>
+      </section>
 
-      <div class="dr-controls">
-        <button type="button" class="dr-nav dr-nav--prev" data-prev aria-label="Página anterior">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        </button>
-        <button type="button" class="dr-controls__order" data-cart-open>
-          <BolsaIcon />
-          <span data-cart-label>Hacé tu pedido</span>
-          <span class="dr-cart-badge" data-cart-count hidden></span>
-        </button>
-        <div class="dr-progress" aria-hidden="true"><span data-progress></span></div>
-        <button type="button" class="dr-nav dr-nav--next" data-next aria-label="Página siguiente">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </button>
-      </div>
+      <section class="disenos papel">
+        <h2>Mirá cada una de cerca</h2>
+        {temas.map((t) => (
+          <ul class="donas" data-de={t.id}>
+            {DONAS.filter((d) => d.tema === t.id).map((d) => (
+              <li><a href={`/vidriera/#${t.id}/${d.id}`}><img src={`/fotos/3d/${d.id}.webp`} alt="" width="260" height="260" loading="lazy" /><span>{d.nombre}</span></a></li>
+            ))}
+          </ul>
+        ))}
+      </section>
 
-      <noscript>
-        <p class="dr-noscript">
-          Para ver el catálogo activá JavaScript, o escribinos directo por
-          <a href={linkWhatsapp()}>WhatsApp al {marca.telefonoVisible}</a>.
-        </p>
-      </noscript>
+      <section class="brocheta" id="brocheta">
+        <div class="brocheta__foto">
+          {temas.map((t) => <img data-de={t.id} src={`/fotos/3d/brocheta-${t.id}.webp`} alt="Una mano sostiene una brocheta de tres mini donas en su bolsita" width="760" height="1140" loading="lazy" />)}
+        </div>
+        <div class="brocheta__txt">
+          <h2>Tres donas en un palito</h2>
+          <p>En su bolsita, con moño y el corazón de Ruby. Para regalar, para la feria o de souvenir.</p>
+          <p class="brocheta__precio">{formatoPesos(precioBrocheta)}</p>
+          {temas.map((t) => <a class="boton" data-de={t.id} href={`/vidriera/#${t.id}/brocheta`}>Elegí las tres</a>)}
+          <a class="enlace" href="/catalogo/#eventos">¿Es para un cumple? Armá los souvenirs</a>
+        </div>
+      </section>
 
-      <p class="dr-credit">Catálogo hecho por <a href="https://zullostack.vercel.app" target="_blank" rel="noopener">ZulloStack</a></p>
+      {otros.map((c, i) => (
+        <section class="producto" id={c.id}>
+          <div class="producto__foto">{c.foto ? <img src={c.foto} alt={c.titulo} loading="lazy" /> : <Ilustracion tipo={c.ilustracion} seed={5 + i} />}</div>
+          <div>
+            <h2>{c.titulo}</h2>
+            <p>{c.descripcion}</p>
+            <ul>
+              {c.opciones.map((o) => (
+                <li><button type="button" class="etiqueta" data-add={claveOpcion(c, o)}><em>{o.nombre}</em><strong>{formatoPesos(o.precio)}</strong><small>Sumala al pedido</small></button></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      <section class="recetario">
+        <a href="/catalogo/">
+          <span class="librito" aria-hidden="true"><img src="/logo.webp" alt="" width="200" height="186" loading="lazy" /><b>Recetario</b></span>
+          <span class="recetario__txt"><strong>Hojeá el recetario</strong><span>El catálogo completo en un libro: precios, promos y souvenirs para cumples.</span></span>
+        </a>
+      </section>
     </main>
 
-    <button type="button" class="dr-fab" data-cart-open>
-      <BolsaIcon />
-      <span data-cart-label>Hacé tu pedido</span>
-      <span class="dr-cart-badge" data-cart-count hidden></span>
-    </button>
+    <footer class="pie papel">
+      <p class="pie__titulo">¿Tenés una idea? La hacemos dona.</p>
+      <p><a class="boton" href={linkWhatsapp('¡Hola Dulce Ruby! Quiero consultar por una temática especial.')} target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>
+      <p class="pie__datos"><a href={`tel:+${marca.whatsapp}`}>{marca.telefonoVisible}</a>{marca.instagram && <a href={`https://www.instagram.com/${marca.instagram}`} target="_blank" rel="noopener">@{marca.instagram}</a>}{retiros.map((l) => <span>{l.nombre}: {l.detalle}</span>)}<a href="https://zullostack.vercel.app" target="_blank" rel="noopener">Web hecha por ZulloStack</a></p>
+    </footer>
 
-    <!-- Carrito / pedido ─────────────────────────────────── -->
-    <div class="dr-cart" data-cart hidden>
-      <div class="dr-cart__fondo" data-cart-close></div>
-      <section class="dr-cart__panel" role="dialog" aria-modal="true" aria-labelledby="dr-cart-titulo" tabindex="-1">
-        <header class="dr-cart__cab">
-          <button type="button" class="dr-cart__atras" data-cart-step="lista" aria-label="Volver al pedido" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7m7 7H5" /></svg>
-          </button>
-          <div>
-            <h2 id="dr-cart-titulo" class="dr-script" data-cart-titulo>Tu pedido</h2>
-            <p data-cart-sub>Revisá lo que elegiste</p>
-          </div>
-          <button type="button" class="dr-cart__x" data-cart-close aria-label="Cerrar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-          </button>
-        </header>
-
-        <!-- Paso 1: lo que eligió -->
-        <div class="dr-cart__paso" data-paso="lista">
-          <div class="dr-cart__cuerpo">
-            <ul class="dr-cart__items" data-cart-items></ul>
-            <div class="dr-cart__vacio" data-cart-vacio>
-              <span aria-hidden="true">🛍️</span>
-              <strong>Todavía no agregaste nada</strong>
-              <p>Tocá <em>+ Agregar</em> en las páginas de precios o en las promos.</p>
-              <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-ver-productos>Ver productos</button>
-            </div>
-          </div>
-          <footer class="dr-cart__pie" data-cart-pie>
-            <p class="dr-cart__ahorro" data-cart-ahorro hidden></p>
-            <div class="dr-cart__total"><span>Total</span><strong data-cart-total>$0</strong></div>
-            <button type="button" class="dr-cart__btn" data-cart-step="datos">Continuar</button>
-            <button type="button" class="dr-cart__vaciar" data-cart-vaciar>Vaciar pedido</button>
-          </footer>
-        </div>
-
-        <!-- Paso 2: datos -->
-        <form class="dr-cart__paso" data-paso="datos" novalidate hidden>
-          <div class="dr-cart__cuerpo">
-            <label class="dr-f">
-              <span>Tu nombre *</span>
-              <input name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Sofía" required />
-            </label>
-            <fieldset class="dr-f">
-              <legend>¿Cómo lo recibís? *</legend>
-              <div class="dr-seg">
-                <label><input type="radio" name="entrega" value="retiro" checked /><span>Lo retiro</span></label>
-                <label><input type="radio" name="entrega" value="envio" /><span>Envío</span></label>
-              </div>
-            </fieldset>
-            <label class="dr-f" data-solo-envio hidden>
-              <span>Dirección / zona *</span>
-              <input name="direccion" type="text" autocomplete="street-address" maxlength="120" placeholder="Calle, número y barrio" />
-            </label>
-            <label class="dr-f">
-              <span>¿Para cuándo?</span>
-              <input name="cuando" type="text" maxlength="60" placeholder="Ej: sábado a la tarde" />
-            </label>
-            <fieldset class="dr-f">
-              <legend>¿Cómo pagás? *</legend>
-              <div class="dr-seg">
-                <label><input type="radio" name="pago" value="efectivo" checked /><span>Efectivo</span></label>
-                <label><input type="radio" name="pago" value="transferencia" /><span>Transferencia</span></label>
-              </div>
-            </fieldset>
-            <label class="dr-f">
-              <span>Comentario</span>
-              <textarea name="comentario" rows="2" maxlength="300" placeholder="Ej: es para un cumple, sin granitas…"></textarea>
-            </label>
-            <p class="dr-cart__error" data-cart-error role="alert" hidden></p>
-          </div>
-          <footer class="dr-cart__pie">
-            <div class="dr-cart__total"><span>Total</span><strong data-cart-total>$0</strong></div>
-            <button type="submit" class="dr-cart__btn dr-cart__btn--wa"><WaIcon /> Enviar pedido por WhatsApp</button>
-            <p class="dr-cart__nota">Se abre WhatsApp con tu pedido escrito. Sólo tenés que tocar Enviar.</p>
-          </footer>
-        </form>
-
-        <!-- Paso 3: enviado -->
-        <div class="dr-cart__paso dr-cart__listo" data-paso="listo" hidden>
-          <div class="dr-cart__cuerpo">
-            <span class="dr-cart__ok" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-            </span>
-            <strong>¡Listo! Ya tenés tu pedido en WhatsApp</strong>
-            <p>Tocá <em>Enviar</em> en WhatsApp y te respondemos para confirmar.</p>
-            <a class="dr-cart__btn dr-cart__btn--wa" data-cart-wa href="#" target="_blank" rel="noopener"><WaIcon /> Abrir WhatsApp de nuevo</a>
-            <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-nuevo>Hacer otro pedido</button>
-          </div>
-        </div>
-      </section>
-    </div>
-
-
-    <!-- Armá tu combo (cumpleaños y eventos) ───────────── -->
-    <div class="dr-cart dr-combo" data-combo hidden>
-      <div class="dr-cart__fondo" data-combo-close></div>
-      <section class="dr-cart__panel" role="dialog" aria-modal="true" aria-labelledby="dr-combo-titulo" tabindex="-1">
-        <header class="dr-cart__cab">
-          <div>
-            <h2 id="dr-combo-titulo" class="dr-script">Armá tu combo</h2>
-            <p>Souvenirs para cumpleaños y eventos</p>
-          </div>
-          <button type="button" class="dr-cart__x" data-combo-close aria-label="Cerrar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-          </button>
-        </header>
-        <form class="dr-cart__paso" data-combo-form novalidate>
-          <div class="dr-cart__cuerpo">
-            <fieldset class="dr-f">
-              <legend>1. Elegí el formato</legend>
-              <div class="dr-combo__formatos">
-                {eventos.formatos.map((fm, i) => (
-                  <label class="dr-combo__formato">
-                    <input type="radio" name="formato" value={fm.id} checked={i === eventos.formatos.length - 1} />
-                    <span class="dr-combo__card">
-                      <span class="dr-combo__ilus">
-                        {fm.foto ? <img src={fm.foto} alt="" loading="lazy" /> : <Ilustracion tipo={fm.ilustracion} seed={i + 3} />}
-                      </span>
-                      <strong>{fm.nombre}</strong>
-                      <em>{fm.precio === null ? 'precio a confirmar' : `${formatoPesos(fm.precio)} c/u`}</em>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset class="dr-f">
-              <legend>2. ¿Cuántos?</legend>
-              <div class="dr-combo__cantidades">
-                {eventos.cantidades.map((n, i) => (
-                  <label><input type="radio" name="cantidad" value={n} checked={i === 0} /><span>{n}</span></label>
-                ))}
-                <label class="dr-combo__otra"><input type="text" inputmode="numeric" name="otra" placeholder="Otra" aria-label="Otra cantidad" /></label>
-              </div>
-            </fieldset>
-            <label class="dr-f" data-solo-tarjeta>
-              <span>Nombre y edad para la tarjetita</span>
-              <input name="tarjeta" type="text" maxlength="40" placeholder="Ej: Nico · 4 años" />
-            </label>
-            <fieldset class="dr-f">
-              <legend>3. Sumá a tu combo (opcional)</legend>
-              <div class="dr-combo__extra">
-                <span class="dr-combo__ilus dr-combo__ilus--chica">
-                  {eventos.caja.foto ? <img src={eventos.caja.foto} alt="" loading="lazy" /> : <Ilustracion tipo="caja" />}
-                </span>
-                <span class="dr-combo__extra-txt">
-                  <strong>{eventos.caja.nombre}</strong>
-                  <em>{eventos.caja.precio === null ? 'precio a confirmar' : formatoPesos(eventos.caja.precio)}</em>
-                </span>
-                <span class="dr-combo__step">
-                  <button type="button" data-combo-step="caja:-1" aria-label="Una caja menos">−</button>
-                  <span data-combo-n="caja">0</span>
-                  <button type="button" data-combo-step="caja:1" aria-label="Una caja más">+</button>
-                </span>
-              </div>
-              {docenaChipitas && (
-                <div class="dr-combo__extra">
-                  <span class="dr-combo__ilus dr-combo__ilus--chica"><Ilustracion tipo="chipa" seed={31} /></span>
-                  <span class="dr-combo__extra-txt">
-                    <strong>Docenas de chipitas</strong>
-                    <em>{formatoPesos(docenaChipitas.precio)} la docena</em>
-                  </span>
-                  <span class="dr-combo__step">
-                    <button type="button" data-combo-step="chipitas:-1" aria-label="Una docena menos">−</button>
-                    <span data-combo-n="chipitas">0</span>
-                    <button type="button" data-combo-step="chipitas:1" aria-label="Una docena más">+</button>
-                  </span>
-                </div>
-              )}
-            </fieldset>
-            <p class="dr-cart__error" data-combo-error role="alert" hidden></p>
-          </div>
-          <footer class="dr-cart__pie">
-            <ul class="dr-combo__resumen" data-combo-resumen></ul>
-            <div class="dr-cart__total"><span>Total</span><strong data-combo-total>$0</strong></div>
-            <button type="submit" class="dr-cart__btn">🎉 Agregar al pedido</button>
-          </footer>
-        </form>
-      </section>
-    </div>
-    <div class="dr-toast" data-toast role="status" aria-live="polite" hidden></div>
-
-    <script is:inline type="application/json" id="dr-catalogo" set:html={JSON.stringify(catalogoCarrito)} />
-
+    <Carrito />
     <script>
-      import { initBook } from '../scripts/libro';
       import { initCarrito } from '../scripts/carrito';
-      initBook();
       initCarrito();
+      document.querySelectorAll<HTMLElement>('.rollo').forEach((b) => {
+        const marcar = () => b.setAttribute('aria-pressed', String(b.dataset.tema === document.documentElement.dataset.tema));
+        marcar(); addEventListener('cambia-tema', marcar);
+        b.onclick = () => { document.documentElement.dataset.tema = b.dataset.tema; try { sessionStorage.rubyTema = b.dataset.tema; } catch {} dispatchEvent(new Event('cambia-tema')); };
+      });
+      // El 3D se carga después de mostrar la página; mientras tanto (o si el teléfono no puede) queda la foto y el botón lleva al armador
+      const boton = document.getElementById('tirar')!; boton.onclick = () => (location.href = `/vidriera/#${document.documentElement.dataset.tema}/visor3`);
+      import('../scripts/portada.js').catch(() => (boton.textContent = 'Armá la tuya'));
     </script>
   </body>
 </html>

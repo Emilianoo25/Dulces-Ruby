@@ -1,0 +1,124 @@
+---
+/** El pedido (panel, aviso y precios para src/scripts/carrito.ts). Va una vez por página. */
+import WaIcon from './WaIcon.astro';
+import { marca, categorias, eventos, claveOpcion } from '../data/catalogo';
+const catChipitas = categorias.find((c) => c.id === 'chipitas');
+const docenaChipitas = catChipitas?.opciones.find((o) => o.cantidad === 12);
+const catalogoCarrito = {
+  eventos: {
+    minimo: eventos.minimo,
+    cantidades: eventos.cantidades,
+    formatos: eventos.formatos.map((fm) => ({ id: fm.id, nombre: fm.nombre, precio: fm.precio, conTarjeta: !!fm.conTarjeta })),
+    caja: { nombre: eventos.caja.nombre, precio: eventos.caja.precio },
+    chipitas: catChipitas && docenaChipitas ? { key: claveOpcion(catChipitas, docenaChipitas), precio: docenaChipitas.precio } : null,
+  },
+  whatsapp: marca.whatsapp,
+  primeraSeccion: categorias[0]?.id ?? 'inicio',
+  items: categorias.flatMap((c) =>
+    c.opciones.map((o) => ({
+      key: claveOpcion(c, o),
+      cat: c.id,
+      producto: c.titulo,
+      emoji: c.emoji,
+      opcion: o.nombre,
+      unidades: o.cantidad,
+      precio: o.precio,
+      aparte: !!o.aparte,
+    })),
+  ),
+};
+---
+<!-- Carrito / pedido ─────────────────────────────────── -->
+<div class="dr-cart" data-cart hidden>
+  <div class="dr-cart__fondo" data-cart-close></div>
+  <section class="dr-cart__panel" role="dialog" aria-modal="true" aria-labelledby="dr-cart-titulo" tabindex="-1">
+    <header class="dr-cart__cab">
+      <button type="button" class="dr-cart__atras" data-cart-step="lista" aria-label="Volver al pedido" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7m7 7H5" /></svg>
+      </button>
+      <div>
+        <h2 id="dr-cart-titulo" class="dr-script" data-cart-titulo>Tu pedido</h2>
+        <p data-cart-sub>Revisá lo que elegiste</p>
+      </div>
+      <button type="button" class="dr-cart__x" data-cart-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </header>
+
+    <!-- Paso 1: lo que eligió -->
+    <div class="dr-cart__paso" data-paso="lista">
+      <div class="dr-cart__cuerpo">
+        <ul class="dr-cart__items" data-cart-items></ul>
+        <div class="dr-cart__vacio" data-cart-vacio>
+          <span aria-hidden="true">🛍️</span>
+          <strong>Todavía no agregaste nada</strong>
+          <p>Tocá <em>+ Agregar</em> en las páginas de precios o en las promos.</p>
+          <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-ver-productos>Ver productos</button>
+        </div>
+      </div>
+      <footer class="dr-cart__pie" data-cart-pie>
+        <p class="dr-cart__ahorro" data-cart-ahorro hidden></p>
+        <div class="dr-cart__total"><span>Total</span><strong data-cart-total>$0</strong></div>
+        <button type="button" class="dr-cart__btn" data-cart-step="datos">Continuar</button>
+        <button type="button" class="dr-cart__vaciar" data-cart-vaciar>Vaciar pedido</button>
+      </footer>
+    </div>
+
+    <!-- Paso 2: datos -->
+    <form class="dr-cart__paso" data-paso="datos" novalidate hidden>
+      <div class="dr-cart__cuerpo">
+        <label class="dr-f">
+          <span>Tu nombre *</span>
+          <input name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej: Sofía" required />
+        </label>
+        <fieldset class="dr-f">
+          <legend>¿Cómo lo recibís? *</legend>
+          <div class="dr-seg">
+            <label><input type="radio" name="entrega" value="retiro" checked /><span>Lo retiro</span></label>
+            <label><input type="radio" name="entrega" value="envio" /><span>Envío</span></label>
+          </div>
+        </fieldset>
+        <label class="dr-f" data-solo-envio hidden>
+          <span>Dirección / zona *</span>
+          <input name="direccion" type="text" autocomplete="street-address" maxlength="120" placeholder="Calle, número y barrio" />
+        </label>
+        <label class="dr-f">
+          <span>¿Para cuándo?</span>
+          <input name="cuando" type="text" maxlength="60" placeholder="Ej: sábado a la tarde" />
+        </label>
+        <fieldset class="dr-f">
+          <legend>¿Cómo pagás? *</legend>
+          <div class="dr-seg">
+            <label><input type="radio" name="pago" value="efectivo" checked /><span>Efectivo</span></label>
+            <label><input type="radio" name="pago" value="transferencia" /><span>Transferencia</span></label>
+          </div>
+        </fieldset>
+        <label class="dr-f">
+          <span>Comentario</span>
+          <textarea name="comentario" rows="2" maxlength="300" placeholder="Ej: es para un cumple, sin granitas…"></textarea>
+        </label>
+        <p class="dr-cart__error" data-cart-error role="alert" hidden></p>
+      </div>
+      <footer class="dr-cart__pie">
+        <div class="dr-cart__total"><span>Total</span><strong data-cart-total>$0</strong></div>
+        <button type="submit" class="dr-cart__btn dr-cart__btn--wa"><WaIcon /> Enviar pedido por WhatsApp</button>
+        <p class="dr-cart__nota">Se abre WhatsApp con tu pedido escrito. Sólo tenés que tocar Enviar.</p>
+      </footer>
+    </form>
+
+    <!-- Paso 3: enviado -->
+    <div class="dr-cart__paso dr-cart__listo" data-paso="listo" hidden>
+      <div class="dr-cart__cuerpo">
+        <span class="dr-cart__ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+        </span>
+        <strong>¡Listo! Ya tenés tu pedido en WhatsApp</strong>
+        <p>Tocá <em>Enviar</em> en WhatsApp y te respondemos para confirmar.</p>
+        <a class="dr-cart__btn dr-cart__btn--wa" data-cart-wa href="#" target="_blank" rel="noopener"><WaIcon /> Abrir WhatsApp de nuevo</a>
+        <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-nuevo>Hacer otro pedido</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="dr-toast" data-toast role="status" aria-live="polite" hidden></div>
+<script is:inline type="application/json" id="dr-catalogo" set:html={JSON.stringify(catalogoCarrito)} />

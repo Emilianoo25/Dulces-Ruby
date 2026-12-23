@@ -1,6 +1,6 @@
 # Dulce Ruby — catálogo y panel
 
-- **Catálogo** (público): `https://dulces-ruby.vercel.app/` — libro de recetas que se hojea, carrito y pedido por WhatsApp.
+- **Tienda** (pública): `https://dulces-ruby.vercel.app/` — cambia con cada temática; `/vidriera/` arma la caja en 3D y `/catalogo/` es el recetario que se hojea. Un solo carrito, pedido por WhatsApp.
 - **Panel** (privado): `https://dulces-ruby.vercel.app/panel/` — stock, recetas, costos, ventas y ganancias.
 
 Astro 5 (estático) + Preact (panel) + `page-flip` (libro) + Supabase (datos del panel).
