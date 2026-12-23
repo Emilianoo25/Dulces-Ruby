@@ -34,7 +34,6 @@ interface Eventos {
 }
 interface Catalogo {
   whatsapp: string;
-  primeraSeccion: string;
   items: ItemCatalogo[];
   eventos?: Eventos;
 }
@@ -309,7 +308,6 @@ export function initCarrito(): void {
 
   /* ── pintar ─────────────────────────────────────────── */
   function pintar() {
-    // Botones dentro del libro (incluye copias del flipbook)
     $$<HTMLElement>('[data-add-wrap]').forEach((w) => w.classList.toggle('has-qty', (carrito[w.dataset.addWrap!] ?? 0) > 0));
     $$<HTMLElement>('[data-qty-of]').forEach((e) => (e.textContent = String(carrito[e.dataset.qtyOf!] ?? 0)));
     $$<HTMLElement>('[data-badge-of]').forEach((e) => {
@@ -347,7 +345,7 @@ export function initCarrito(): void {
       e.hidden = n === 0;
       e.textContent = String(n);
     });
-    $$<HTMLElement>('[data-cart-label]').forEach((e) => (e.textContent = n ? `Tu pedido${total() ? ` · ${pesos(total())}${aConfirmar() ? '+' : ''}` : ''}` : 'Hacé tu pedido'));
+    $$<HTMLElement>('[data-cart-label]').forEach((e) => (e.textContent = n ? `Tu pedido${total() ? ` · ${pesos(total())}${aConfirmar() ? '+' : ''}` : ''}` : 'Armá tu pedido'));
     html.classList.toggle('cart-has-items', n > 0);
 
     // Lista del carrito
@@ -600,7 +598,8 @@ export function initCarrito(): void {
       pintar();
     } else if (t.hasAttribute('data-cart-open')) {
       e.preventDefault();
-      abrir(t);
+      if (!hayAlgo() && location.pathname !== '/vidriera/') location.href = '/vidriera/';   // sin nada elegido, el botón lleva a armar
+      else abrir(t);
     } else if (t.hasAttribute('data-cart-close')) {
       cerrar();
     } else if (t.dataset.cartStep) {
@@ -624,8 +623,8 @@ export function initCarrito(): void {
       pintar();
       cerrar();
     } else if (t.hasAttribute('data-cart-ver-productos')) {
-      cerrar();
-      window.setTimeout(() => (location.hash = catalogo.primeraSeccion), 120);
+      if (location.pathname === '/vidriera/') cerrar();
+      else location.href = '/vidriera/';
     }
   });
 

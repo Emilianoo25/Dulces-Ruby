@@ -19,5 +19,6 @@ export function encuadre(puntos, rx, ancho, alto, H, fov) {
   const base = -(Math.min(...ys) + Math.max(...ys)) / 2;
   return { base, d: Math.max(...p.map(q => Math.max(Math.abs(q.x) * 2 / ancho, Math.abs(q.y + base) * 2 / alto) * foco + q.z)) * 1.03 };
 }
-export const adornoDe = id => ({ ...temas.find(t => t.id === id), telefono: marca.telefonoVisible });
+const mezcla = { cinta: '#b81f3d', etiqueta: ['Hecha', 'para vos'] };
+export const adornoDe = id => ({ ...(temas.find(t => t.id === id) ?? mezcla), telefono: marca.telefonoVisible });
 export const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;

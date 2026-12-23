@@ -1,4 +1,4 @@
-// La caja de la portada: tocás el moño, se desata, se abre y las donas saltan. Cambiás de papel y cambia todo.
+// La caja de la portada: tocás el moño, se desata, se abre y las donas saltan.
 import * as T from 'three';
 import { DONAS, crearDona } from './vidriera/dona.js';
 import { FORMATOS } from './vidriera/envases.js';
@@ -34,4 +34,4 @@ armar(); medir(); new ResizeObserver(medir).observe(marco); addEventListener('lo
 new IntersectionObserver(([e]) => { cerca = e.isIntersecting; mover(); }).observe(marco);
 lienzo.onpointermove = e => { const b = lienzo.getBoundingClientRect(); giroT = ((e.clientX - b.x) / b.width - .5) * -.09; mover(); };
 lienzo.onclick = abrir; boton.onclick = () => abierta ? location.href = `/vidriera/#${raiz.dataset.tema}/visor3` : abrir();
-addEventListener('cambia-tema', armar); marco.classList.add('lista');
+marco.classList.add('lista');

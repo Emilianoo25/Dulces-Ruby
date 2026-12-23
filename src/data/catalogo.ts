@@ -10,8 +10,7 @@
  *  Si `foto` queda vacío se muestra una ilustración.
  *
  *  PRODUCTO NUEVO: copiá un bloque de `categorias`,
- *  cambiale el `id` y listo: aparece solo en el menú,
- *  en el índice y como 2 páginas nuevas del libro.
+ *  cambiale el `id` y listo: aparece solo en la tienda.
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -131,7 +130,7 @@ export const categorias: Categoria[] = [
 export const promosExtra: PromoExtra[] = [];
 
 /**
- * TEMÁTICAS: visten toda la tienda (papel de regalo, cinta, etiqueta, donas y precios).
+ * TEMÁTICAS: grupos de donas, con su moño, etiqueta y precios. En una caja se pueden mezclar.
  *
  * TEMÁTICA NUEVA: copiá un bloque y sumá sus diseños en src/scripts/vidriera/dona.js con el mismo `id`.
  * Las fotos se sacan solas con  npm run fotos  (public/fotos/3d).
@@ -146,18 +145,19 @@ export interface Tema {
   etiqueta: string[];
   /** Gorrito en el gato de la etiqueta */
   gorro?: boolean;
-  papel: string; dibujo: string; cinta: string; tinta: string;
+  /** Color del moño */
+  cinta: string;
   precios: Partial<Record<Caja, number>>;
 }
 export const temas: Tema[] = [
-  { id: 'navidad', nombre: 'Navidad', titulo: 'Mini donas navideñas', detalle: 'Muérdagos, pinitos y Papá Noel', donas: ['pino', 'jojo', 'corona'], etiqueta: ['¡Felices', 'Fiestas!'], gorro: true, papel: '#12482f', dibujo: '#2a6a49', cinta: '#c4121f', tinta: '#fff6e6', precios: { visor2: 2500, visor3: 3000, visor6: 5000, caja15: 9000 } },
-  { id: 'halloween', nombre: 'Halloween', titulo: 'Mini donas de Halloween', detalle: 'Telarañas, ojos y monstruos', donas: ['ciclope', 'telarana', 'zombi'], etiqueta: ['¡Feliz', 'Halloween!'], papel: '#e8641b', dibujo: '#f58a45', cinta: '#33215c', tinta: '#2a1236', precios: {} },
-  { id: 'egresados', nombre: 'Egresados', titulo: 'Mini donas para egresados', detalle: 'Con birrete, para la recibida', donas: ['diploma', 'birrete', 'brindis'], etiqueta: ['¡Lo', 'lograste!'], papel: '#1f3a6b', dibujo: '#365790', cinta: '#d9a62e', tinta: '#fff6e6', precios: {} },
-  { id: 'comunion', nombre: 'Comunión', titulo: 'Mini donas de comunión', detalle: 'Cruz, perlitas y amarillo pastel', donas: ['rosario', 'cruz', 'sol'], etiqueta: ['Mi Primera', 'Comunión'], papel: '#a9cbe0', dibujo: '#c6deec', cinta: '#f2cb4c', tinta: '#213a52', precios: {} },
-  { id: 'clasicas', nombre: 'Clásicas', titulo: 'Las mini donas de siempre', detalle: 'Chocolate, rosa, granas y confites', donas: ['hilos', 'fiesta', 'granas'], etiqueta: ['Para', 'vos'], papel: '#f3a5b6', dibujo: '#f9c3ce', cinta: '#6a3521', tinta: '#4a1c22', precios: { caja15: 7500 } },
-  { id: 'saladas', nombre: 'Saladas', titulo: 'Mini donas saladas', detalle: 'Para la picada', donas: ['sesamo', 'hierbas', 'jamon'], etiqueta: ['Para la', 'picada'], papel: '#e9b93f', dibujo: '#f3cf6d', cinta: '#2f6b3c', tinta: '#3a2408', precios: {} },
+  { id: 'navidad', nombre: 'Navidad', titulo: 'Mini donas navideñas', detalle: 'Muérdagos, pinitos y Papá Noel', donas: ['pino', 'jojo', 'corona'], etiqueta: ['¡Felices', 'Fiestas!'], gorro: true, cinta: '#c4121f', precios: { visor2: 2500, visor3: 3000, visor6: 5000, caja15: 9000 } },
+  { id: 'halloween', nombre: 'Halloween', titulo: 'Mini donas de Halloween', detalle: 'Telarañas, ojos y monstruos', donas: ['ciclope', 'telarana', 'zombi'], etiqueta: ['¡Feliz', 'Halloween!'], cinta: '#33215c', precios: {} },
+  { id: 'egresados', nombre: 'Egresados', titulo: 'Mini donas para egresados', detalle: 'Con birrete, para la recibida', donas: ['diploma', 'birrete', 'brindis'], etiqueta: ['¡Lo', 'lograste!'], cinta: '#d9a62e', precios: {} },
+  { id: 'comunion', nombre: 'Comunión', titulo: 'Mini donas de comunión', detalle: 'Cruz, perlitas y amarillo pastel', donas: ['rosario', 'cruz', 'sol'], etiqueta: ['Mi Primera', 'Comunión'], cinta: '#f2cb4c', precios: {} },
+  { id: 'clasicas', nombre: 'Clásicas', titulo: 'Las mini donas de siempre', detalle: 'Chocolate, rosa, granas y confites', donas: ['hilos', 'fiesta', 'granas'], etiqueta: ['Para', 'vos'], cinta: '#6a3521', precios: { caja15: 7500 } },
+  { id: 'saladas', nombre: 'Saladas', titulo: 'Mini donas saladas', detalle: 'Para la picada', donas: ['sesamo', 'hierbas', 'jamon'], etiqueta: ['Para la', 'picada'], cinta: '#2f6b3c', precios: {} },
 ];
-/** La temática que se ve al entrar, según el mes (1 = enero). Los demás meses: clásicas. */
+/** La temática que va primero, según el mes (1 = enero). Los demás meses: clásicas. */
 export const temaDelMes: Record<number, string> = { 4: 'comunion', 10: 'halloween', 11: 'egresados', 12: 'navidad' };
 /** Brocheta de 3 donas: vale lo mismo en cualquier temática */
 export const precioBrocheta = 2000;
@@ -195,7 +195,7 @@ export const eventos = {
     { id: 'bolsita', nombre: '1 dona en bolsita', detalle: 'con tarjetita personalizada', donas: 1, precio: null, foto: '', ilustracion: 'bolsita', conTarjeta: true },
     { id: 'palito-1', nombre: 'Palito de 1 dona', detalle: 'con moño', donas: 1, precio: null, foto: '', ilustracion: 'palito1' },
     { id: 'palito-2', nombre: 'Palito de 2 donas', detalle: 'con moño', donas: 2, precio: null, foto: '', ilustracion: 'palito2' },
-    { id: 'palito-3', nombre: 'Palito de 3 donas', detalle: 'con moño', donas: 3, precio: 2000, foto: '/fotos/3d/brocheta-clasicas.webp', ilustracion: 'palito3' },
+    { id: 'palito-3', nombre: 'Palito de 3 donas', detalle: 'con moño', donas: 3, precio: 2000, foto: '', ilustracion: 'palito3' },
   ] as FormatoEvento[],
   caja: {
     nombre: 'Caja personalizada',

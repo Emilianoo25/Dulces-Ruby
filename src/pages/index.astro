@@ -1,7 +1,7 @@
 ---
 /**
- * La tienda. Cada temática es un papel de regalo que viste toda la página.
- * Contenido: src/data/catalogo.ts · Estilos: src/styles/tienda.css · El recetario (libro) vive en /catalogo/
+ * La tienda. Siempre se ve igual; lo único que cambia con el mes es qué caja va adelante.
+ * Contenido: src/data/catalogo.ts · Estilos: src/styles/tienda.css · Las cajas se arman en /vidriera/
  */
 import '@fontsource-variable/dancing-script';
 import '@fontsource-variable/quicksand';
@@ -10,15 +10,19 @@ import '../styles/catalogo.css';
 import '../styles/tienda.css';
 import Carrito from '../components/Carrito.astro';
 import Ilustracion from '../components/Ilustracion.astro';
-import { marca, categorias, temas, temaDelMes, precioBrocheta, lugares, formatoPesos, linkWhatsapp, claveOpcion, type Caja } from '../data/catalogo';
-import { cssTemas } from '../data/papel';
+import { marca, categorias, temas, temaDelMes, precioBrocheta, lugares, eventos, formatoPesos, linkWhatsapp, claveOpcion, type Caja } from '../data/catalogo';
+import Combo from '../components/Combo.astro';
+import Entrada from '../components/Entrada.astro';
 import { DONAS } from '../scripts/vidriera/dona.js';
 
 const cajas: { id: Caja; n: number }[] = [{ id: 'visor2', n: 2 }, { id: 'visor3', n: 3 }, { id: 'visor6', n: 6 }, { id: 'caja15', n: 15 }];
 const site = 'https://dulces-ruby.vercel.app';
 const titulo = `${marca.nombre}, mini donas y chipitas para regalar`;
-const descripcion = 'Mini donas decoradas a mano en caja con moño. Elegí la temática, abrí la caja en 3D, poné las donas que quieras y pedila por WhatsApp.';
-const otros = categorias.filter((c) => c.id !== 'donas');
+const descripcion = 'Armá tu caja de mini donas en 3D: mezclá navideñas, de Halloween, clásicas y más, cerrala con moño y pedila por WhatsApp.';
+/** Lo que se pide sin armar. De las donas, solo lo que no sale del armador (sueltas y bandeja). */
+const otros = categorias.map((c) => (c.id === 'donas' ? { ...c, id: 'sueltas', titulo: 'Donas sueltas', foto: '/fotos/3d/granas.webp', descripcion: 'Clásicas surtidas, por unidad o en bandeja. Para darte un gusto sin armar una caja.', opciones: c.opciones.filter((o) => !o.aparte && o.cantidad < 15).map((o) => ({ ...o, clave: claveOpcion(c, o) })) } : { ...c, opciones: c.opciones.map((o) => ({ ...o, clave: claveOpcion(c, o) })) }));
+const cssMes = temas.map((t) => `:root:not([data-tema=${t.id}]) [data-de=${t.id}]{display:none!important}`).join('');
+const estantes = temas.map((t) => ({ ...t, donas: DONAS.filter((d) => d.tema === t.id) }));
 const retiros = lugares.filter((l) => !l.pendiente);
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Bakery', name: marca.nombre, url: site + '/', image: site + '/logo.webp', telephone: '+' + marca.whatsapp, priceRange: '$',
@@ -39,44 +43,40 @@ const jsonLd = {
     <meta property="og:description" content={descripcion} />
     <meta property="og:image" content={site + '/og.jpg'} />
     <meta property="og:locale" content="es_AR" />
+    <meta name="theme-color" content="#f5bcc7" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <style is:inline set:html={cssTemas}></style>
-    <script is:inline define:vars={{ temaDelMes, ids: temas.map((t) => t.id) }}>
-      let t; try { t = sessionStorage.rubyTema } catch {}
-      document.documentElement.dataset.tema = ids.includes(t) ? t : temaDelMes[new Date().getMonth() + 1] || 'clasicas';
-      // Enlaces viejos del recetario (dulces-ruby.vercel.app/#eventos)
-      if (['#eventos', '#promos', '#temas', '#pedir', '#combo', '#donde'].includes(location.hash)) location.replace('/catalogo/' + location.hash);
+    <style is:inline set:html={cssMes}></style>
+    <script is:inline define:vars={{ temaDelMes }}>
+      const r = document.documentElement; r.dataset.tema = temaDelMes[new Date().getMonth() + 1] || 'clasicas';
+      // Entrada del gatito: una vez por visita, y nunca si el teléfono pide menos movimiento. Si algo falla, se va sola.
+      let visto; try { visto = sessionStorage.rubyEntro } catch {}
+      if (!visto && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) { r.classList.add('entra'); setTimeout(() => r.classList.remove('entra'), 9000); }
     </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="tienda">
+    <Entrada />
     <header class="barra">
-      <a class="barra__logo" href="/"><img src="/logo.webp" alt="" width="52" height="48" /><span>{marca.nombre}</span></a>
-      <nav aria-label="Secciones">
-        <a href="#donas">Cajas</a><a href="#brocheta">Brochetas</a>{otros.map((c) => <a href={`#${c.id}`}>{c.menu}</a>)}<a href="/catalogo/">Recetario</a>
-      </nav>
-      <button type="button" class="pedido" data-cart-open><span data-cart-label>Tu pedido</span><b data-cart-count hidden></b></button>
+      <a class="barra__logo" href="/"><img src="/logo.webp" alt="" width="56" height="52" /><span>{marca.nombre}</span></a>
+      <nav aria-label="Secciones"><a href="#cajas">Cajas</a><a href="#donas">Donas</a><a href="#brocheta">Brochetas</a><a href="#cumples">Cumples</a><a href="#chipitas">Chipitas</a></nav>
+      <button type="button" class="pedido" data-cart-open><span data-cart-label>Armá tu pedido</span></button>
     </header>
 
     <main>
-      <section class="portada papel">
+      <section class="portada">
         <div class="portada__txt">
-          <h1>{temas.map((t) => <span data-de={t.id}>{t.titulo}</span>)}</h1>
-          <p>Decoradas a mano, en caja con moño y etiqueta. Vos elegís cuáles van.</p>
+          <h1>Armá tu caja de mini donas</h1>
+          <p>Mezclá las que quieras. Las decoramos a mano y van con moño y etiqueta.</p>
         </div>
         <div class="portada__caja">
           {temas.map((t) => <img data-de={t.id} src={`/fotos/3d/visor3-${t.id}.webp`} alt={`Caja de tres mini donas, ${t.nombre}, con moño`} width="624" height="239" loading="lazy" />)}
           <canvas id="portada" aria-hidden="true"></canvas>
         </div>
         <button type="button" class="boton" id="tirar">Tirá del moño</button>
-        <div class="rollos" role="group" aria-label="Elegí la temática">
-          {temas.map((t) => <button type="button" class="rollo" data-tema={t.id}><i></i><span>{t.nombre}</span></button>)}
-        </div>
       </section>
-      <div class="cinta" aria-hidden="true"></div>
 
-      <section class="cajas" id="donas">
+      <section class="cajas" id="cajas">
         <h2>¿De cuántas la querés?</h2>
         {temas.map((t) => (
           <ul class="mesa" data-de={t.id}>
@@ -90,74 +90,78 @@ const jsonLd = {
             ))}
           </ul>
         ))}
-        <p class="cajas__nota">Tocá una, se abre y la llenás con las donas que quieras. Reservala con anticipación.</p>
+        <p class="cajas__nota">Tocá una y llenala a tu gusto. Reservala con anticipación.</p>
       </section>
 
-      <section class="disenos papel">
-        <h2>Mirá cada una de cerca</h2>
-        {temas.map((t) => (
-          <ul class="donas" data-de={t.id}>
-            {DONAS.filter((d) => d.tema === t.id).map((d) => (
-              <li><a href={`/vidriera/#${t.id}/${d.id}`}><img src={`/fotos/3d/${d.id}.webp`} alt="" width="260" height="260" loading="lazy" /><span>{d.nombre}</span></a></li>
-            ))}
-          </ul>
+      <section class="estantes" id="donas">
+        <h2>Todas entran en la misma caja</h2>
+        {estantes.map((t) => (
+          <div class="estante">
+            <h3>{t.nombre}</h3>
+            <ul>
+              {t.donas.map((d) => <li><a href={`/vidriera/#${d.id}`}><img src={`/fotos/3d/${d.id}.webp`} alt="" width="260" height="260" loading="lazy" /><span>{d.nombre}</span></a></li>)}
+            </ul>
+          </div>
         ))}
       </section>
 
       <section class="brocheta" id="brocheta">
-        <div class="brocheta__foto">
-          {temas.map((t) => <img data-de={t.id} src={`/fotos/3d/brocheta-${t.id}.webp`} alt="Una mano sostiene una brocheta de tres mini donas en su bolsita" width="760" height="1140" loading="lazy" />)}
-        </div>
+        <div class="brocheta__foto"><img src="/fotos/3d/brocheta-mezcla.webp" alt="Una mano sostiene con el puño una brocheta de tres mini donas distintas en su bolsita" width="760" height="1140" loading="lazy" /></div>
         <div class="brocheta__txt">
           <h2>Tres donas en un palito</h2>
-          <p>En su bolsita, con moño y el corazón de Ruby. Para regalar, para la feria o de souvenir.</p>
+          <p>Elegís las tres, iguales o todas distintas. Van en bolsita, con moño y el corazón de Ruby.</p>
           <p class="brocheta__precio">{formatoPesos(precioBrocheta)}</p>
-          {temas.map((t) => <a class="boton" data-de={t.id} href={`/vidriera/#${t.id}/brocheta`}>Elegí las tres</a>)}
-          <a class="enlace" href="/catalogo/#eventos">¿Es para un cumple? Armá los souvenirs</a>
+          <a class="boton" href="/vidriera/#brocheta">Armá tu brocheta</a>
         </div>
       </section>
 
-      {otros.map((c, i) => (
-        <section class="producto" id={c.id}>
-          <div class="producto__foto">{c.foto ? <img src={c.foto} alt={c.titulo} loading="lazy" /> : <Ilustracion tipo={c.ilustracion} seed={5 + i} />}</div>
-          <div>
-            <h2>{c.titulo}</h2>
-            <p>{c.descripcion}</p>
-            <ul>
-              {c.opciones.map((o) => (
-                <li><button type="button" class="etiqueta" data-add={claveOpcion(c, o)}><em>{o.nombre}</em><strong>{formatoPesos(o.precio)}</strong><small>Sumala al pedido</small></button></li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ))}
-
-      <section class="recetario">
-        <a href="/catalogo/">
-          <span class="librito" aria-hidden="true"><img src="/logo.webp" alt="" width="200" height="186" loading="lazy" /><b>Recetario</b></span>
-          <span class="recetario__txt"><strong>Hojeá el recetario</strong><span>El catálogo completo en un libro: precios, promos y souvenirs para cumples.</span></span>
-        </a>
+      <section class="cumples" id="cumples">
+        <h2>Souvenirs para tu cumple</h2>
+        <p>Desde {eventos.minimo} unidades, con el nombre y la temática de la fiesta. {eventos.nota}</p>
+        <ul>
+          {eventos.formatos.map((fm, i) => (
+            <li>
+              <Ilustracion tipo={fm.ilustracion} seed={i + 3} />
+              <strong>{fm.nombre}</strong><span>{fm.precio === null ? 'Consultá el precio' : `${formatoPesos(fm.precio)} cada uno`}</span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="boton" data-combo-open>Armá los souvenirs</button>
       </section>
+
+      <div class="otros">
+        {otros.map((c, i) => (
+          <section class="producto" id={c.id}>
+            <div class="producto__foto">{c.foto ? <img src={c.foto} alt={c.titulo} loading="lazy" /> : <Ilustracion tipo={c.ilustracion} seed={5 + i} />}</div>
+            <div>
+              <h2>{c.titulo}</h2>
+              <p>{c.descripcion}</p>
+              <ul>
+                {c.opciones.map((o) => (
+                  <li><button type="button" class="etiqueta" data-add={o.clave}><em>{o.nombre}</em><strong>{formatoPesos(o.precio)}</strong><small>Sumala al pedido</small></button></li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
     </main>
 
-    <footer class="pie papel">
+    <footer class="pie">
       <p class="pie__titulo">¿Tenés una idea? La hacemos dona.</p>
       <p><a class="boton" href={linkWhatsapp('¡Hola Dulce Ruby! Quiero consultar por una temática especial.')} target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>
       <p class="pie__datos"><a href={`tel:+${marca.whatsapp}`}>{marca.telefonoVisible}</a>{marca.instagram && <a href={`https://www.instagram.com/${marca.instagram}`} target="_blank" rel="noopener">@{marca.instagram}</a>}{retiros.map((l) => <span>{l.nombre}: {l.detalle}</span>)}<a href="https://zullostack.vercel.app" target="_blank" rel="noopener">Web hecha por ZulloStack</a></p>
     </footer>
 
+    <Combo />
     <Carrito />
     <script>
       import { initCarrito } from '../scripts/carrito';
       initCarrito();
-      document.querySelectorAll<HTMLElement>('.rollo').forEach((b) => {
-        const marcar = () => b.setAttribute('aria-pressed', String(b.dataset.tema === document.documentElement.dataset.tema));
-        marcar(); addEventListener('cambia-tema', marcar);
-        b.onclick = () => { document.documentElement.dataset.tema = b.dataset.tema; try { sessionStorage.rubyTema = b.dataset.tema; } catch {} dispatchEvent(new Event('cambia-tema')); };
-      });
-      // El 3D se carga después de mostrar la página; mientras tanto (o si el teléfono no puede) queda la foto y el botón lleva al armador
+      // El 3D se carga después de la entrada; mientras tanto (o si el teléfono no puede) queda la foto y el botón lleva al armador
       const boton = document.getElementById('tirar')!; boton.onclick = () => (location.href = `/vidriera/#${document.documentElement.dataset.tema}/visor3`);
-      import('../scripts/portada.js').catch(() => (boton.textContent = 'Armá la tuya'));
+      const cargar = () => import('../scripts/portada.js').catch(() => (boton.textContent = 'Armá la tuya'));
+      if (document.documentElement.classList.contains('entra')) addEventListener('entrada-fin', cargar, { once: true }); else cargar();
     </script>
   </body>
 </html>

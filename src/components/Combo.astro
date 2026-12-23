@@ -1,0 +1,92 @@
+---
+/** Souvenirs para cumples: elegir formato, cantidad y extras. Se abre con [data-combo-open]; la lógica está en src/scripts/carrito.ts. */
+import Ilustracion from './Ilustracion.astro';
+import { categorias, eventos, formatoPesos } from '../data/catalogo';
+const docenaChipitas = categorias.find((c) => c.id === 'chipitas')?.opciones.find((o) => o.cantidad === 12);
+---
+<!-- Armá tu combo (cumpleaños y eventos) ───────────── -->
+<div class="dr-cart dr-combo" data-combo hidden>
+  <div class="dr-cart__fondo" data-combo-close></div>
+  <section class="dr-cart__panel" role="dialog" aria-modal="true" aria-labelledby="dr-combo-titulo" tabindex="-1">
+    <header class="dr-cart__cab">
+      <div>
+        <h2 id="dr-combo-titulo" class="dr-script">Armá tu combo</h2>
+        <p>Souvenirs para cumpleaños y eventos</p>
+      </div>
+      <button type="button" class="dr-cart__x" data-combo-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </header>
+    <form class="dr-cart__paso" data-combo-form novalidate>
+      <div class="dr-cart__cuerpo">
+        <fieldset class="dr-f">
+          <legend>1. Elegí el formato</legend>
+          <div class="dr-combo__formatos">
+            {eventos.formatos.map((fm, i) => (
+              <label class="dr-combo__formato">
+                <input type="radio" name="formato" value={fm.id} checked={i === eventos.formatos.length - 1} />
+                <span class="dr-combo__card">
+                  <span class="dr-combo__ilus">
+                    {fm.foto ? <img src={fm.foto} alt="" loading="lazy" /> : <Ilustracion tipo={fm.ilustracion} seed={i + 3} />}
+                  </span>
+                  <strong>{fm.nombre}</strong>
+                  <em>{fm.precio === null ? 'precio a confirmar' : `${formatoPesos(fm.precio)} c/u`}</em>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="dr-f">
+          <legend>2. ¿Cuántos?</legend>
+          <div class="dr-combo__cantidades">
+            {eventos.cantidades.map((n, i) => (
+              <label><input type="radio" name="cantidad" value={n} checked={i === 0} /><span>{n}</span></label>
+            ))}
+            <label class="dr-combo__otra"><input type="text" inputmode="numeric" name="otra" placeholder="Otra" aria-label="Otra cantidad" /></label>
+          </div>
+        </fieldset>
+        <label class="dr-f" data-solo-tarjeta>
+          <span>Nombre y edad para la tarjetita</span>
+          <input name="tarjeta" type="text" maxlength="40" placeholder="Ej: Nico · 4 años" />
+        </label>
+        <fieldset class="dr-f">
+          <legend>3. Sumá a tu combo (opcional)</legend>
+          <div class="dr-combo__extra">
+            <span class="dr-combo__ilus dr-combo__ilus--chica">
+              {eventos.caja.foto ? <img src={eventos.caja.foto} alt="" loading="lazy" /> : <Ilustracion tipo="caja" />}
+            </span>
+            <span class="dr-combo__extra-txt">
+              <strong>{eventos.caja.nombre}</strong>
+              <em>{eventos.caja.precio === null ? 'precio a confirmar' : formatoPesos(eventos.caja.precio)}</em>
+            </span>
+            <span class="dr-combo__step">
+              <button type="button" data-combo-step="caja:-1" aria-label="Una caja menos">−</button>
+              <span data-combo-n="caja">0</span>
+              <button type="button" data-combo-step="caja:1" aria-label="Una caja más">+</button>
+            </span>
+          </div>
+          {docenaChipitas && (
+            <div class="dr-combo__extra">
+              <span class="dr-combo__ilus dr-combo__ilus--chica"><Ilustracion tipo="chipa" seed={31} /></span>
+              <span class="dr-combo__extra-txt">
+                <strong>Docenas de chipitas</strong>
+                <em>{formatoPesos(docenaChipitas.precio)} la docena</em>
+              </span>
+              <span class="dr-combo__step">
+                <button type="button" data-combo-step="chipitas:-1" aria-label="Una docena menos">−</button>
+                <span data-combo-n="chipitas">0</span>
+                <button type="button" data-combo-step="chipitas:1" aria-label="Una docena más">+</button>
+              </span>
+            </div>
+          )}
+        </fieldset>
+        <p class="dr-cart__error" data-combo-error role="alert" hidden></p>
+      </div>
+      <footer class="dr-cart__pie">
+        <ul class="dr-combo__resumen" data-combo-resumen></ul>
+        <div class="dr-cart__total"><span>Total</span><strong data-combo-total>$0</strong></div>
+        <button type="submit" class="dr-cart__btn">🎉 Agregar al pedido</button>
+      </footer>
+    </form>
+  </section>
+</div>

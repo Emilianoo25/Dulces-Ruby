@@ -13,7 +13,6 @@ const catalogoCarrito = {
     chipitas: catChipitas && docenaChipitas ? { key: claveOpcion(catChipitas, docenaChipitas), precio: docenaChipitas.precio } : null,
   },
   whatsapp: marca.whatsapp,
-  primeraSeccion: categorias[0]?.id ?? 'inicio',
   items: categorias.flatMap((c) =>
     c.opciones.map((o) => ({
       key: claveOpcion(c, o),
@@ -52,8 +51,8 @@ const catalogoCarrito = {
         <div class="dr-cart__vacio" data-cart-vacio>
           <span aria-hidden="true">🛍️</span>
           <strong>Todavía no agregaste nada</strong>
-          <p>Tocá <em>+ Agregar</em> en las páginas de precios o en las promos.</p>
-          <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-ver-productos>Ver productos</button>
+          <p>Elegí una caja y llenala con las donas que quieras.</p>
+          <button type="button" class="dr-cart__btn dr-cart__btn--ghost" data-cart-ver-productos>Armá tu caja</button>
         </div>
       </div>
       <footer class="dr-cart__pie" data-cart-pie>

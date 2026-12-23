@@ -39,8 +39,8 @@ function caja(n, col, adorno) {
     coloca(o, q) { o.position.set((q % col - (col - 1) / 2) * PASO, 0, (Math.floor(q / col) - (fil - 1) / 2) * PASO); o.rotation.set(0, Math.sin(q * 7.3 + 1) * .16, 0); } };
 }
 
-/* La mano: Human Base Meshes de Blender Studio (CC0), posada en Blender agarrando el palito. Medidas y uñas salen del mismo script. */
-const MANO = {v:5542,t:11080,lo:[-0.2127,0.147,-0.6642],hi:[1.8689,1.0693,1.1183],unas:[{p:[-0.1176,0.2627,-0.0361],n:[-0.9157,-0.269,-0.2987],u:[0.1994,-0.9492,0.2435]},{p:[0.1803,0.1701,-0.0545],n:[-0.5416,-0.8376,-0.0717],u:[0.6142,-0.4525,0.6466]},{p:[0.4504,0.2991,-0.103],n:[-0.1964,-0.9358,0.2927],u:[0.6568,0.0961,0.7479]},{p:[0.4774,0.2247,-0.284],n:[-0.3412,-0.9329,0.1155],u:[0.1729,0.0585,0.9832]},{p:[-0.0573,0.3722,0.1331],n:[-0.3134,-0.1398,0.9393],u:[-0.9446,0.1476,-0.2932]}]};
+/* La mano: Human Base Meshes de Blender Studio (CC0), posada en Blender con el puño cerrado, como quien agarra un helado. Medidas y uñas salen del mismo script. */
+const MANO = {v:5542,t:11080,lo:[-0.3155,-0.5225,-0.8381],hi:[1.4638,0.971,0.3741],unas:[{p:[0.3025,0.5217,-0.1156],n:[0.7813,-0.6202,0.0704],u:[-0.0301,-0.15,-0.9882]},{p:[0.2882,0.4673,-0.112],n:[0.9078,-0.4123,-0.0767],u:[-0.0967,-0.0278,-0.9949]},{p:[0.0189,0.4179,-0.1479],n:[0.9367,-0.2704,-0.2226],u:[-0.2353,-0.015,-0.9718]},{p:[0.0236,0.3088,-0.0273],n:[0.9868,0.0715,-0.1456],u:[-0.1383,-0.0978,-0.9855]},{p:[0.0146,0.7084,0.3621],n:[0.7065,0.025,0.7072],u:[-0.5349,0.6732,0.5106]}]};
 let manoG;
 async function cargarMano(g) {
   if (!manoG) {
@@ -69,9 +69,9 @@ function brocheta(adorno) {
     tubo(Array.from({ length: 26 }, (_, i) => [s * (.12 + i * .045) + .11 * Math.cos(i * .9), cuello - .1 - i * .03 + .11 * Math.sin(i * .9), .26 + .05 * Math.sin(i)]), .024);
   }
   const st = sticker(.95); st.position.set(0, -2.66, .76); st.rotation.x = -.1; g.add(st);
-  const m = new T.Group(); m.scale.setScalar(2.7); m.position.y = -6.75; g.add(m); g.userData.lista = cargarMano(m).catch(() => {});
-  m.rotation.y = .5; const manga = new T.Mesh(new T.LatheGeometry([[.24, .03], [.34, 0], [.365, .03], [.365, .16], [.35, .19], [.37, .25], [.4, .7], [.43, 2]].map(p => new T.Vector2(...p)), 40), mat(adorno.cinta, { roughness: .95, side: T.DoubleSide }));
-  manga.position.set(1.451, 0.709, 0.681); manga.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(0.693, 0.000, 0.721)); manga.castShadow = manga.receiveShadow = true; m.add(manga);
+  const m = new T.Group(); m.scale.setScalar(2.7); m.position.y = -6.4; g.add(m); g.userData.lista = cargarMano(m).catch(() => {});
+  const manga = new T.Mesh(new T.LatheGeometry([[.24, .03], [.34, 0], [.365, .03], [.365, .16], [.35, .19], [.37, .25], [.4, .7], [.43, 2]].map(p => new T.Vector2(...p)), 40), mat(adorno.cinta, { roughness: .95, side: T.DoubleSide }));
+  manga.position.set(1.0, -.037, -.506); manga.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(.697, -.665, -.267)); manga.castShadow = manga.receiveShadow = true; m.add(manga);
   return { g, rx: .06, giraSola: true, puntos: [[-1.35, 3.55, 0], [1.35, 3.55, 0], [-1.35, -6.9, 0], [1.35, -6.9, 0]],
     coloca(o, k) { o.position.set(0, (1 - k) * 2.04, 0); o.rotation.set(Math.PI / 2, 0, 0); } };
 }

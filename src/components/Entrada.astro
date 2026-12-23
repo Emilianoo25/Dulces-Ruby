@@ -1,0 +1,64 @@
+---
+/** Entrada de la tienda: el gato del logo salta de la dona, vuelve a caer adentro y queda armado el logo. Dibujo en las medidas de logo.webp (560×525). */
+const chispas = [[196, 336, 30, 0], [214, 306, -40, 1], [232, 352, 70, 2], [262, 366, 10, 0], [300, 352, -30, 1], [322, 344, 60, 3], [352, 360, 20, 2], [366, 320, -60, 0], [385, 344, 40, 1], [276, 346, 80, 3], [204, 362, -10, 3], [342, 300, 15, 2]];
+const colores = ['#7fb9e6', '#f08fa8', '#f8dd86', '#fff6ea'];
+---
+<div class="entrada" id="entrada" role="img" aria-label="El gatito de Dulce Ruby salta de su dona">
+  <div class="entrada__escena">
+    <svg viewBox="0 0 560 525" aria-hidden="true">
+      <defs>
+        <radialGradient id="ent-c" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#f9b9c4"></stop><stop offset=".45" stop-color="#f8d3cf"></stop><stop offset="1" stop-color="#f3e2d1"></stop></radialGradient>
+        <clipPath id="ent-hueco"><path d="M-900 -1500H1500V318H367C367 331 331 341 287 341S207 331 207 318H-900Z"></path></clipPath>
+      </defs>
+      <g id="e-corazon"><path d="M282 76C238 12 122 4 62 60 2 118 14 228 60 310c54 92 158 160 227 196 62-42 160-104 212-196 48-88 60-200 0-260C440 0 326 12 282 76Z" fill="url(#ent-c)" stroke="#fff" stroke-width="30" stroke-linejoin="round"></path><path d="M282 76C238 12 122 4 62 60 2 118 14 228 60 310c54 92 158 160 227 196 62-42 160-104 212-196 48-88 60-200 0-260C440 0 326 12 282 76Z" fill="url(#ent-c)" stroke="#171212" stroke-width="7"></path></g>
+      <g id="e-dona">
+        <ellipse cx="287" cy="357" rx="116" ry="62" fill="#e9bb7c" stroke="#5a2f1c" stroke-width="4"></ellipse>
+        <path d="M180 384C210 412 250 418 287 418S364 412 394 384C378 428 330 419 287 419S198 428 180 384Z" fill="#cf9550"></path>
+        <path d="M171 346C171 302 225 283 287 283s116 19 116 63c0 26-15 26-25 15s-18 12-30 18c-14 6-16-13-30-13-15 0-15 31-31 31s-15-29-31-29c-14 0-16 17-32 13-15-4-14-22-28-20-16 2-25 6-25-15Z" fill="#6b3625" stroke="#4a2215" stroke-width="4" stroke-linejoin="round"></path>
+        <path d="M190 326c10-16 32-26 56-31" fill="none" stroke="#a86a50" stroke-width="7" stroke-linecap="round"></path>
+        <ellipse cx="287" cy="318" rx="80" ry="22" fill="#331509"></ellipse>
+        {chispas.map(([x, y, r, c]) => <rect x={x - 8} y={y - 3} width="16" height="6" rx="3" fill={colores[c]} transform={`rotate(${r} ${x} ${y})`}></rect>)}
+      </g>
+      <g id="e-chispas">{Array.from({ length: 14 }, (_, i) => <rect x="279" y="315" width="16" height="7" rx="3.5" fill={colores[i % 4]}></rect>)}</g>
+      <g clip-path="url(#ent-hueco)">
+        <g id="e-gato">
+          <g id="e-cuerpo">
+            <path d="M322 414c44 14 78-16 56-54-8-14-2-26 10-30" fill="none" stroke="#231d1d" stroke-width="21" stroke-linecap="round"></path><path d="M379 346c-2-8 2-13 9-16" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"></path>
+            <g fill="none" stroke-linecap="round"><path d="M258 415 236 462M314 415l22 47" stroke="#231d1d" stroke-width="32"></path><path d="M239 456l-8 14M333 456l8 14" stroke="#fff" stroke-width="29"></path></g>
+            <path d="M242 296c-13 38-18 86-2 122 14 24 78 24 94 0 14-36 8-84-6-122Z" fill="#231d1d"></path><path d="M285 306c-28 18-32 74-14 104 8 8 24 8 32 0 16-32 10-86-18-104Z" fill="#fff"></path>
+            <g fill="none" stroke-linecap="round"><path d="M250 336 204 306M320 336l46-30" stroke="#231d1d" stroke-width="29"></path><path d="M209 309l-9-6M361 309l9-6" stroke="#fff" stroke-width="28"></path></g>
+          </g>
+          <g id="e-cabeza">
+            <path d="M212 252c-7-22-5-46-1-58 1-5 5-6 9-4 13 5 25 14 34 25 20-6 43-6 62 0 10-11 21-19 32-24 5-2 8 0 9 5 4 18 3 40-3 58 8 30-4 52-34 61-24 7-48 7-72 0-32-9-46-33-36-63Z" fill="#231d1d" stroke="#171212" stroke-width="4" stroke-linejoin="round"></path>
+            <path d="M221 205l6 34 18-17c-7-8-15-13-24-17ZM347 205l-5 33-18-16c6-8 14-13 23-17Z" fill="#e79c9c" stroke-linejoin="round"></path>
+            <path d="M285 213c7 13 8 28 18 40 13 16 30 18 45 22-3 20-19 34-38 39-17 5-35 5-51 0-19-5-37-18-38-37 14-5 32-9 45-24 11-13 13-28 19-40Z" fill="#fff"></path>
+            <g id="e-ojos"><g fill="#fff4e2"><circle cx="255" cy="269" r="15"></circle><circle cx="317" cy="268" r="15"></circle></g><g id="e-pupilas"><circle cx="255" cy="269" r="12.5" fill="#150f0f"></circle><circle cx="317" cy="268" r="12.5" fill="#150f0f"></circle><g fill="#fff"><circle cx="250" cy="264" r="4.5"></circle><circle cx="312" cy="263" r="4.5"></circle><circle cx="259" cy="274" r="2"></circle><circle cx="321" cy="273" r="2"></circle></g></g></g>
+            <path id="e-guino" d="M304 270c7 8 19 8 26 0" fill="none" stroke="#171212" stroke-width="5" stroke-linecap="round"></path>
+            <path d="M279 286h12c1 3-3 8-6 8s-7-5-6-8Z" fill="#e58f98" stroke="#5a2f2f" stroke-width="1.5"></path>
+            <path d="M285 294v4M285 298c-3 6-12 6-14 0M285 298c3 6 12 6 14 0" fill="none" stroke="#171212" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M228 286l-28-4M228 293l-27 5M343 285l28-5M343 292l28 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+        </g>
+      </g>
+      <g id="e-patas" fill="#fff" stroke="#171212" stroke-width="4" stroke-linecap="round"><g><ellipse cx="240" cy="325" rx="19" ry="16"></ellipse><path d="M234 330v8M246 330v8"></path></g><g><ellipse cx="333" cy="320" rx="19" ry="16"></ellipse><path d="M327 325v8M339 325v8"></path></g></g>
+    </svg>
+    <img src="/logo.webp" alt="" width="560" height="525" id="e-logo" />
+  </div>
+  <button type="button" id="e-saltar">Saltá la entrada</button>
+</div>
+<style is:global>
+.entrada{display:none}
+html.entra{overflow:hidden}
+html.entra .entrada{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#f5bcc7;cursor:pointer;overflow:hidden}
+.entrada__escena{position:relative;width:min(84vw,62svh,520px);aspect-ratio:560/525}
+.entrada svg,.entrada__escena img{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.entrada svg g{transform-box:view-box}
+#e-dona,#e-patas{transform-origin:287px 415px}#e-gato,#e-cabeza{transform-origin:285px 300px}#e-corazon{transform-origin:287px 330px}
+#e-corazon,#e-chispas,#e-patas,#e-guino,#e-logo,#e-cuerpo{opacity:0}#e-gato{transform:translateY(150px)}#e-dona{transform:translateY(-1000px)}
+#e-saltar{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));padding:14px 18px;border:0;background:none;color:#43201a;font:700 1rem 'Quicksand Variable',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+html.entra .barra__logo img{visibility:hidden}
+</style>
+<script>
+  import { entrada } from '../scripts/entrada.js';
+  entrada();
+</script>

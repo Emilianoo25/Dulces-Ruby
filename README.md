@@ -1,9 +1,9 @@
 # Dulce Ruby — catálogo y panel
 
-- **Tienda** (pública): `https://dulces-ruby.vercel.app/` — cambia con cada temática; `/vidriera/` arma la caja en 3D y `/catalogo/` es el recetario que se hojea. Un solo carrito, pedido por WhatsApp.
+- **Tienda** (pública): `https://dulces-ruby.vercel.app/` — entrada con el gatito y la caja del mes adelante; en `/vidriera/` se arma la caja o la brocheta en 3D mezclando donas de cualquier temática. Un solo carrito, pedido por WhatsApp. (`/catalogo/`, el recetario viejo, redirige a la tienda.)
 - **Panel** (privado): `https://dulces-ruby.vercel.app/panel/` — stock, recetas, costos, ventas y ganancias.
 
-Astro 5 (estático) + Preact (panel) + `page-flip` (libro) + Supabase (datos del panel).
+Astro 5 (estático) + Preact (panel) + three.js (3D) + Supabase (datos del panel).
 
 ## Comandos
 
@@ -20,7 +20,7 @@ npm run check     # tipos
 Todo está en **`src/data/catalogo.ts`**: productos, precios, promos, lugares y fotos.
 
 - **Precios**: cambiás el número y se recalcula todo (precio por unidad, "ahorrás", mejor precio, packs del carrito).
-- **Producto nuevo**: copiás un bloque de `categorias`; aparece solo en el menú, el índice, el libro (2 páginas) y el panel.
+- **Producto nuevo**: copiás un bloque de `categorias`; aparece solo en la tienda y en el panel.
 - **Fotos**: subilas a `public/fotos/` y poné `foto: '/fotos/donas.jpg'`. Sin foto se muestra una ilustración.
 - **Opción "aparte"** (`aparte: true`, ej. Palito de 3): formato propio, no se combina con los packs del carrito.
 - **Cumpleaños y eventos** (`eventos` en el mismo archivo): formatos (bolsita, palitos de 1/2/3), cantidades sugeridas, mínimo y caja personalizada. `precio: null` = "a confirmar" (el combo igual se puede pedir; el mensaje lo aclara). Fotos con `foto: '/fotos/...'`.
@@ -53,9 +53,9 @@ Ojo: en el plan gratis, Supabase pausa el proyecto si nadie lo usa por 7 días (
 ```
 src/data/catalogo.ts        ← productos, precios, promos, lugares, WhatsApp
 src/data/panel.ts           ← conexión con Supabase
-src/pages/index.astro       ← catálogo (libro)
+src/pages/index.astro       ← tienda (entrada del gatito en components/Entrada.astro + scripts/entrada.js)
+src/pages/vidriera.astro    ← armador 3D (scripts/vidriera; reglas de la caja en caja.js, precios en precio.js)
 src/pages/panel/index.astro ← panel
-src/scripts/libro.ts        ← flipbook (gestos táctiles propios sobre page-flip 2.0.7)
 src/scripts/carrito.ts      ← carrito, packs y pedido por WhatsApp
 src/components/panel/       ← app del panel (lógica de costos en modelo.ts)
 supabase/panel.sql          ← tablas, seguridad (RLS) y funciones del panel
